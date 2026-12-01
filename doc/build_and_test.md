@@ -139,41 +139,37 @@ result.
 
 ### Mutation testing
 
-[gremlins](https://github.com/go-gremlins/gremlins) v0.6.0 changes one
-comparison, bound or arithmetic operator at a time and runs the package's tests;
-a mutant no test notices is a line the tests execute without checking it. The
-Mutation workflow mutates the lines a pull request changes, and every package
-once a week in one job per package:
+[gomagi](https://github.com/nao1215/gomagi) changes one comparison, bound,
+arithmetic or logical operator at a time and runs the tests that reach it; a
+mutant no test notices is a line the tests execute without checking it. The
+Mutation workflow mutates every package on each pull request and once a week:
 
 ```shell
-$ gremlins unleash --workers 4 --timeout-coefficient 10 --exclude-files / ./shell
-$ git config diff.context 0   # one hunk per edit, so --diff sees every changed line
-$ gremlins unleash --diff origin/main --workers 4 .
+$ go install github.com/nao1215/gomagi/cmd/gomagi@latest
+$ gomagi run ./...
+$ gomagi run --diff origin/main ./...   # only the lines changed since origin/main
 ```
 
-`--exclude-files /` keeps a run to the one directory it is given. Run `--diff`
-from the module root, where the paths git prints match the files gremlins mutates.
+The full run took 4m10s on 2026-12-01 with `--workers 4` on a 32-CPU machine.
+Score (killed / (killed + lived)) of that run; a timed-out mutant is one whose
+tests no longer finish, counted apart from both:
 
-Efficacy (killed / (killed + lived)) on 2026-11-27:
+| Package | Killed | Lived | Not covered | Timed out | Score |
+|---|---|---|---|---|---|
+| `shell` | 1025 | 186 | 25 | 9 | 84.64% |
+| `domain/model` | 195 | 32 | 0 | 0 | 85.90% |
+| `domain/sqltext` | 160 | 7 | 0 | 18 | 95.81% |
+| `config` | 125 | 17 | 5 | 0 | 88.03% |
+| `infrastructure/persistence` | 67 | 8 | 2 | 0 | 89.33% |
+| `infrastructure/filesql` | 48 | 10 | 3 | 0 | 82.76% |
+| `infrastructure/memory` | 37 | 2 | 6 | 1 | 94.87% |
+| `testutil` | 33 | 5 | 3 | 0 | 86.84% |
+| all | 1730 | 268 | 44 | 28 | 86.59% |
 
-| Package | Killed | Lived | Efficacy |
-|---|---|---|---|
-| `shell` | 923 | 101 | 90.14% |
-| `domain/model` | 172 | 17 | 91.01% |
-| `domain/sqltext` | 93 | 1 | 98.94% |
-| `config` | 79 | 6 | 92.94% |
-| `infrastructure/filesql` | 51 | 4 | 92.73% |
-| `infrastructure/memory` | 61 | 0 | 100% |
-| `infrastructure/persistence` | 49 | 5 | 90.74% |
-| `infrastructure` | 15 | 1 | 93.75% |
-
-The root package, `di`, `domain/cleanup` and `interactor` hold fewer than
-twenty mutants each and none lived. `.gremlins.yaml` fails a run at 90% or
-less: a pull request fails when one mutant in ten of its changed lines lives,
-and a weekly job fails when its package falls to 90%. Most of
-the mutants still alive are equivalent: a bound that cannot be reached, or a
-guard whose other branch gives the same result.
-
-The workflow sets `GOFLAGS=-count=1`. setup-go restores the test cache, and a
-cached test run takes milliseconds, so without it every mutant times out and the
-efficacy reads 0%.
+The root package, `di`, `domain/cleanup`, `infrastructure`, `interactor` and
+`internal/sqlname` hold fewer than twenty mutants each. gomagi also inverts
+`&&` and `||`, `break` and `continue`, and assignments, which gremlins left
+out, so these scores are lower than the gremlins ones recorded before. The
+workflow fails a run below 85%, one point under the score above. Most of the
+mutants still alive are equivalent: a bound that cannot be reached, or a guard
+whose other branch gives the same result.
