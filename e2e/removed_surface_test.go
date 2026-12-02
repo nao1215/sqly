@@ -23,83 +23,87 @@ type removedFlag struct {
 	// value, when non-empty, is passed as a separate argument, so a flag that
 	// took a value is exercised the way it used to be written.
 	value string
+	// replacement is what the extra line under the unknown-flag error has to
+	// point at, so a user holding an old command line learns the new spelling
+	// from the failure itself.
+	replacement string
 }
 
 // removedFlags enumerates every option name the v1.0.0 surface dropped.
 func removedFlags() []removedFlag {
 	return []removedFlag{
 		// Profile workflow.
-		{category: "profile", flag: "--profile"},
-		{category: "profile", flag: "--profile-format", value: "json"},
-		{category: "profile", flag: "--profile-format", value: "text"},
+		{category: "profile", flag: "--profile", replacement: "--sql"},
+		{category: "profile", flag: "--profile-format", value: "json", replacement: "--sql"},
+		{category: "profile", flag: "--profile-format", value: "text", replacement: "--sql"},
 
 		// Compare workflow.
-		{category: "compare", flag: "--compare"},
-		{category: "compare", flag: "--compare-key", value: "id"},
-		{category: "compare", flag: "--compare-tables", value: "a,b"},
-		{category: "compare", flag: "--compare-format", value: "json"},
-		{category: "compare", flag: "--compare-format", value: "text"},
+		{category: "compare", flag: "--compare", replacement: "--sql"},
+		{category: "compare", flag: "--compare-key", value: "id", replacement: "--sql"},
+		{category: "compare", flag: "--compare-tables", value: "a,b", replacement: "--sql"},
+		{category: "compare", flag: "--compare-format", value: "json", replacement: "--sql"},
+		{category: "compare", flag: "--compare-format", value: "text", replacement: "--sql"},
 
 		// Typed JSON variants, replaced by type-preserving json/jsonl.
-		{category: "typed-json", flag: "--json-typed"},
-		{category: "typed-json", flag: "--ndjson-typed"},
+		{category: "typed-json", flag: "--json-typed", replacement: "--output-format json"},
+		{category: "typed-json", flag: "--ndjson-typed", replacement: "--output-format jsonl"},
 
 		// Long-form output aliases, replaced by --output-format.
-		{category: "output-alias-long", flag: "--csv"},
-		{category: "output-alias-long", flag: "--tsv"},
-		{category: "output-alias-long", flag: "--ltsv"},
-		{category: "output-alias-long", flag: "--json"},
-		{category: "output-alias-long", flag: "--ndjson"},
-		{category: "output-alias-long", flag: "--excel"},
-		{category: "output-alias-long", flag: "--markdown"},
-		{category: "output-alias-long", flag: "--parquet"},
-		{category: "output-alias-long", flag: "--vertical"},
+		{category: "output-alias-long", flag: "--csv", replacement: "--output-format csv"},
+		{category: "output-alias-long", flag: "--tsv", replacement: "--output-format tsv"},
+		{category: "output-alias-long", flag: "--ltsv", replacement: "--output-format ltsv"},
+		{category: "output-alias-long", flag: "--json", replacement: "--output-format json"},
+		{category: "output-alias-long", flag: "--ndjson", replacement: "--output-format jsonl"},
+		{category: "output-alias-long", flag: "--excel", replacement: "--output-format excel"},
+		{category: "output-alias-long", flag: "--markdown", replacement: "--output-format markdown"},
+		{category: "output-alias-long", flag: "--parquet", replacement: "--output-format parquet"},
+		{category: "output-alias-long", flag: "--vertical", replacement: "--output-format vertical"},
 
 		// Short-form output aliases. These matter more than the long forms: a
 		// freed single letter is easy to reassign by accident, and the old
 		// meaning would then apply silently to a user's muscle memory.
-		{category: "output-alias-short", flag: "-c"},
-		{category: "output-alias-short", flag: "-t"},
-		{category: "output-alias-short", flag: "-l"},
-		{category: "output-alias-short", flag: "-j"},
-		{category: "output-alias-short", flag: "-n"},
-		{category: "output-alias-short", flag: "-e"},
-		{category: "output-alias-short", flag: "-m"},
-		{category: "output-alias-short", flag: "-p"},
+		{category: "output-alias-short", flag: "-c", replacement: "--output-format csv"},
+		{category: "output-alias-short", flag: "-t", replacement: "--output-format tsv"},
+		{category: "output-alias-short", flag: "-l", replacement: "--output-format ltsv"},
+		{category: "output-alias-short", flag: "-j", replacement: "--output-format json"},
+		{category: "output-alias-short", flag: "-n", replacement: "--output-format jsonl"},
+		{category: "output-alias-short", flag: "-e", replacement: "--output-format excel"},
+		{category: "output-alias-short", flag: "-m", replacement: "--output-format markdown"},
+		{category: "output-alias-short", flag: "-p", replacement: "--output-format parquet"},
 
 		// Names replaced for v1.0.0. Each old spelling misread as something else:
 		// --stdin and --save look like booleans, --import-mode and --ragged-rows say
 		// nothing a reader can act on, --stdin-name does not say what it names, and
 		// --save-dir reads like a directory for query output.
-		{category: "renamed-input", flag: "--stdin", value: "csv"},
-		{category: "renamed-input", flag: "--stdin-name", value: "piped"},
-		{category: "renamed-input", flag: "--import-mode", value: "skip"},
-		{category: "renamed-input", flag: "--ragged-rows", value: "skip"},
+		{category: "renamed-input", flag: "--stdin", value: "csv", replacement: "--stdin-format"},
+		{category: "renamed-input", flag: "--stdin-name", value: "piped", replacement: "--stdin-table"},
+		{category: "renamed-input", flag: "--import-mode", value: "skip", replacement: "--row-mismatch"},
+		{category: "renamed-input", flag: "--ragged-rows", value: "skip", replacement: "--row-mismatch"},
 		// Write-back is a shell command now, not a flag. Every spelling it ever had
 		// as a flag has to fail: a flag that half-works would be worse than one
 		// that never existed, because a script would not notice.
-		{category: "removed-writeback", flag: "--save"},
-		{category: "removed-writeback", flag: "--save-dir", value: "out"},
-		{category: "removed-writeback", flag: "--save-tables", value: "out"},
-		{category: "removed-writeback", flag: "--save-in-place"},
-		{category: "removed-writeback", flag: "--force"},
+		{category: "removed-writeback", flag: "--save", replacement: ".save --in-place"},
+		{category: "removed-writeback", flag: "--save-dir", value: "out", replacement: ".save DIR"},
+		{category: "removed-writeback", flag: "--save-tables", value: "out", replacement: ".save DIR"},
+		{category: "removed-writeback", flag: "--save-in-place", replacement: ".save --in-place"},
+		{category: "removed-writeback", flag: "--force", replacement: ".save --in-place"},
 
 		// --sheet selected one Excel worksheet. Every sheet is imported now, so the
 		// table to query is the same either way and the flag only chose how much
 		// work to do — with ambiguous meaning across several workbooks.
-		{category: "removed-sheet", flag: "--sheet", value: "Sheet1"},
+		{category: "removed-sheet", flag: "--sheet", value: "Sheet1", replacement: "FILE_SHEET"},
 
 		// The import cache. It was an opt-in snapshot the user had to name, place,
 		// and delete, and it silently did nothing for several kinds of input.
-		{category: "removed-cache", flag: "--cache", value: "snap.cache"},
-		{category: "removed-cache", flag: "--cache-clear"},
+		{category: "removed-cache", flag: "--cache", value: "snap.cache", replacement: "--sql-file"},
+		{category: "removed-cache", flag: "--cache-clear", replacement: "--sql-file"},
 
 		// Shorthands dropped because their long forms are rare or dangerous to
 		// mistype: -S sat one shift-key away from -s (--sql), so a typo turned a
 		// query into an Excel sheet name, and -i reads as in-place everywhere else
 		// in Unix.
-		{category: "dropped-shorthand", flag: "-S", value: "Sheet1"},
-		{category: "dropped-shorthand", flag: "-i"},
+		{category: "dropped-shorthand", flag: "-S", value: "Sheet1", replacement: "FILE_SHEET"},
+		{category: "dropped-shorthand", flag: "-i", replacement: "--inspect"},
 	}
 }
 
@@ -216,7 +220,32 @@ func TestRemovedSurface_FlagsRejected(t *testing.T) {
 
 			stdout, stderr, code := run(t, "", args...)
 			assertRejected(t, rf.flag, stdout, stderr, code)
+			if code != 2 {
+				t.Errorf("%s exit code = %d, want 2 (a usage error)", rf.flag, code)
+			}
+			lines := strings.Split(strings.TrimRight(stderr, "\n"), "\n")
+			if len(lines) != 2 {
+				t.Fatalf("%s stderr = %q, want the unknown-flag line and one line naming the replacement", rf.flag, stderr)
+			}
+			if want := rf.flag + " was removed in v1.0.0; "; !strings.HasPrefix(lines[1], want) {
+				t.Errorf("%s second stderr line = %q, want it to start with %q", rf.flag, lines[1], want)
+			}
+			if !strings.Contains(lines[1], rf.replacement) {
+				t.Errorf("%s second stderr line = %q, want it to name %q", rf.flag, lines[1], rf.replacement)
+			}
 		})
+	}
+}
+
+// TestRemovedSurface_UnknownFlagHasNoHint checks that only the flags sqly used
+// to have get the extra line. A flag that never existed has nothing to point
+// at, and a hint there would invent a history.
+func TestRemovedSurface_UnknownFlagHasNoHint(t *testing.T) {
+	csv := filepath.Join("testdata", "user.csv")
+	stdout, stderr, code := run(t, "", "--no-such-flag", "--sql", "SELECT 1", csv)
+	assertRejected(t, "--no-such-flag", stdout, stderr, code)
+	if stderr != "unknown flag: --no-such-flag\n" {
+		t.Errorf("stderr = %q, want only the unknown-flag line", stderr)
 	}
 }
 

@@ -4,6 +4,7 @@
 
 ### Changed
 
+* A flag that v1.0.0 removed or renamed, such as `--csv`, `-c`, `--sheet`, `--import-mode`, `--stdin` or `--save`, still fails as an unknown flag with exit code 2, and the error now has a second line naming what replaced it: `--csv was removed in v1.0.0; use --output-format csv`.
 * `--sql`, `--sql-file`, `--script-file` and `--inspect` no longer warn that standard input was not read when it is a pipe closed with nothing in it, as in `printf '' | sqly --sql ...` or a test harness that passes an empty input. sqly waits up to 50ms for the writer to close the pipe and never reads from it. A pipe that holds data, or whose writer stays open, still gets the warning.
 
 * Tests: mutation testing runs gomagi instead of gremlins, on every package of each pull request rather than only the changed lines.
