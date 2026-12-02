@@ -26,7 +26,7 @@ func stdinDrained(f *os.File, wait time.Duration) bool {
 	}
 	drained := false
 	ctrlErr := conn.Control(func(fd uintptr) {
-		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}} //nolint:gosec // a descriptor fits in int32
+		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}} // #nosec G115 -- a descriptor number fits in int32
 		n, err := unix.Poll(fds, int(wait.Milliseconds()))
 		if err != nil || n == 0 || fds[0].Revents&unix.POLLHUP == 0 {
 			return

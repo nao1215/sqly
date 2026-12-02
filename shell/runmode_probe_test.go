@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -140,5 +141,45 @@ func TestStdinDrainedTellsAClosedEmptyPipeFromTheRest(t *testing.T) {
 		}
 		t.Cleanup(func() { _ = f.Close() })
 		_ = stdinDrained(f, time.Millisecond) // must return, whatever it answers
+	})
+}
+
+// TestStdinPipeDrainedAnswersFalseWhenItCannotLook covers the inputs the probe
+// cannot examine: a reader that is not a descriptor, and a descriptor that is
+// already closed. Both keep the warning.
+func TestStdinPipeDrainedAnswersFalseWhenItCannotLook(t *testing.T) {
+	t.Parallel()
+
+	t.Run("not a descriptor", func(t *testing.T) {
+		t.Parallel()
+		s := &Shell{stdin: strings.NewReader("")}
+		if s.stdinPipeDrained() {
+			t.Error("stdinPipeDrained() = true for a reader that is not a file")
+		}
+	})
+	t.Run("closed descriptor", func(t *testing.T) {
+		t.Parallel()
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = w.Close()
+		_ = r.Close()
+		if stdinDrained(r, time.Millisecond) {
+			t.Error("stdinDrained() = true for a closed descriptor")
+		}
+	})
+	t.Run("a closed empty pipe on stdin", func(t *testing.T) {
+		t.Parallel()
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = r.Close() })
+		_ = w.Close()
+		s := &Shell{stdin: r}
+		if !s.stdinPipeDrained() {
+			t.Error("stdinPipeDrained() = false for a pipe closed with nothing in it")
+		}
 	})
 }
