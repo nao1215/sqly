@@ -8,6 +8,7 @@
 * `--sql`, `--sql-file`, `--script-file` and `--inspect` no longer warn that standard input was not read when it is a pipe closed with nothing in it, as in `printf '' | sqly --sql ...` or a test harness that passes an empty input. sqly waits up to 50ms for the writer to close the pipe and never reads from it. A pipe that holds data, or whose writer stays open, still gets the warning.
 
 * Tests: the bytes, stderr and exit code of every output format (table, vertical, csv, tsv, ltsv, json, jsonl, markdown, and excel and parquet read back) are pinned for a result with an embedded newline, quotes, a comma, a tab, NULL, an empty string, zero-padded text and a boolean expression, and for an empty result.
+* Tests: the reproduction steps of #42 and #43 (a JSON array with null and numeric fields), #151 (a CSV holding `-`) and #218 (an INTEGER column and a SUM of integers print every digit, never in exponent form) run as E2E scenarios.
 * Tests: mutation testing runs gomagi instead of gremlins, on every package of each pull request rather than only the changed lines.
 
 ## [v1.7.8](https://github.com/nao1215/sqly/compare/v1.7.7...v1.7.8) (2026-11-27)

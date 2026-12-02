@@ -1,0 +1,210 @@
+# The reproduction steps of earlier bug reports, run against the real binary.
+# Each scenario keeps the report's own input and command line as closely as the
+# current flags allow, so a regression shows up as the report it came from.
+# make test-e2e
+version: "1"
+
+suite:
+  name: sqly reported issues
+
+scenarios:
+  # --- nao1215/sqly#42: a JSON field holding null ---------------------------
+  - name: "#42 a JSON array with null fields loads and reads back as empty CSV fields"
+    steps:
+      - fixture:
+          file: user.json
+          content: |
+            [
+              {
+                "user_id": "1",
+                "first_name": null,
+                "last_name": null
+              }
+            ]
+      - run:
+          command: sqly --output-format csv --sql "SELECT json_extract(data, '$.user_id') AS user_id, json_extract(data, '$.first_name') AS first_name, json_extract(data, '$.last_name') AS last_name FROM user LIMIT 1" user.json
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "user_id,first_name,last_name\n1,,\n"
+          stderr:
+            empty: true
+
+  - name: "#42 a null field is JSON null, not the string null"
+    steps:
+      - fixture:
+          file: user.json
+          content: |
+            [{"user_id": "1", "first_name": null}]
+      - run:
+          command: sqly --output-format json --sql "SELECT json_extract(data, '$.first_name') AS first_name, json_type(data, '$.first_name') AS kind FROM user" user.json
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "[\n  {\"first_name\":null,\"kind\":\"null\"}\n]\n"
+
+  - name: "#42 the report's trailing comma is an import error, not a panic"
+    steps:
+      - fixture:
+          file: user.json
+          content: |
+            [
+              {
+                "user_id": "1",
+                "first_name": null,
+                "last_name": null,
+              }
+            ]
+      - run:
+          command: sqly --output-format csv --sql "SELECT * FROM user LIMIT 1" user.json
+      - assert:
+          exit_code: 3
+          stdout:
+            empty: true
+          stderr:
+            contains: "failed to import file user.json"
+            not_contains: "panic"
+
+  # --- nao1215/sqly#43: a JSON field holding a number -------------------------
+  - name: "#43 a numeric JSON field reads back as the number"
+    steps:
+      - fixture: &user43
+          file: user.json
+          content: |
+            [
+              {
+                "user_id": 1,
+                "person_name": "bob"
+              }
+            ]
+      - run:
+          command: sqly --output-format csv --sql "SELECT json_extract(data, '$.user_id') AS user_id, json_extract(data, '$.person_name') AS person_name FROM user LIMIT 1" user.json
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "user_id,person_name\n1,bob\n"
+          stderr:
+            empty: true
+
+  - name: "#43 the number stays an INTEGER through json output"
+    steps:
+      - fixture: *user43
+      - run:
+          command: sqly --output-format json --sql "SELECT json_extract(data, '$.user_id') AS user_id, typeof(json_extract(data, '$.user_id')) AS t FROM user" user.json
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "[\n  {\"user_id\":1,\"t\":\"integer\"}\n]\n"
+
+  # --- nao1215/sqly#151: a CSV holding "-" ------------------------------------
+  - name: "#151 a CSV whose values and header hold dashes imports and prints as written"
+    steps:
+      - fixture: &dashes
+          file: dash-data.csv
+          content: |
+            item-id,name,range,note
+            1,-,2020-01-01,--
+            2,a-b,-5,- leading
+            3,x,1-2,trailing -
+      - run:
+          command: sqly --sql "SELECT * FROM dash_data" dash-data.csv
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: |
+              +---------+------+------------+------------+
+              | item-id | name |   range    |    note    |
+              +---------+------+------------+------------+
+              |       1 | -    | 2020-01-01 | --         |
+              |       2 | a-b  | -5         | - leading  |
+              |       3 | x    | 1-2        | trailing - |
+              +---------+------+------------+------------+
+          stderr:
+            empty: true
+
+  - name: "#151 a dashed column is queried by its quoted name and a lone dash matches"
+    steps:
+      - fixture: *dashes
+      - run:
+          command: sqly --output-format csv --sql "SELECT \"item-id\", name FROM dash_data WHERE name = '-' OR note = '--'" dash-data.csv
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "item-id,name\n1,-\n"
+
+  - name: "#151 the same file imports in the shell"
+    steps:
+      - fixture: *dashes
+      - run:
+          command: sqly --output-format csv dash-data.csv
+          stdin: ".tables\nSELECT COUNT(*) AS n FROM dash_data;\n"
+      - assert:
+          exit_code: 0
+          stdout:
+            contains:
+              - dash_data
+              - "n\n3\n"
+
+  # --- nao1215/sqly#218: large numbers in table output ------------------------
+  # Pinned: an INTEGER column and a SUM of integers print every digit, in every
+  # format. Not pinned: how a REAL prints, which follows SQLite.
+  - name: "#218 an INTEGER column prints every digit in the table"
+    steps:
+      - fixture: &big
+          file: big.csv
+          content: |
+            id,big,neg
+            1,9007199254740993,-9007199254740993
+            2,1234567890123456789,-1234567890123456789
+            3,4611686018427387903,0
+      - run:
+          command: sqly --sql "SELECT id, big, neg, typeof(big) AS t FROM big ORDER BY id" big.csv
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: |
+              +----+---------------------+----------------------+---------+
+              | id |         big         |         neg          |    t    |
+              +----+---------------------+----------------------+---------+
+              |  1 |    9007199254740993 |    -9007199254740993 | integer |
+              |  2 | 1234567890123456789 | -1234567890123456789 | integer |
+              |  3 | 4611686018427387903 |                    0 | integer |
+              +----+---------------------+----------------------+---------+
+
+  - name: "#218 a SUM of integers prints every digit in the table"
+    steps:
+      - fixture: *big
+      - run:
+          command: sqly --sql "SELECT SUM(big) AS total, SUM(neg) AS neg_total, MAX(big) AS top FROM big WHERE id IN (2, 3)" big.csv
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: |
+              +---------------------+----------------------+---------------------+
+              |        total        |      neg_total       |         top         |
+              +---------------------+----------------------+---------------------+
+              | 5846253908550844692 | -1234567890123456789 | 4611686018427387903 |
+              +---------------------+----------------------+---------------------+
+
+  - name: "#218 the same integers print every digit in csv, json and markdown"
+    steps:
+      - fixture: *big
+      - run:
+          command: sqly --output-format csv --sql "SELECT big, SUM(big) OVER () AS total FROM big WHERE id = 2" big.csv
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "big,total\n1234567890123456789,1234567890123456789\n"
+      - run:
+          command: sqly --output-format json --sql "SELECT SUM(big) AS total FROM big" big.csv
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "[\n  {\"total\":5855261107805585685}\n]\n"
+      - run:
+          command: sqly --output-format markdown --sql "SELECT SUM(big) AS total FROM big" big.csv
+      - assert:
+          exit_code: 0
+          stdout:
+            contains: "| 5855261107805585685 |"
+            not_contains: "e+"
