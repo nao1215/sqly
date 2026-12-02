@@ -40,7 +40,7 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &seed
-          file: seed.csv
+          path: seed.csv
           content: |
             a
             1
@@ -68,7 +68,7 @@ scenarios:
       # The statement is a file so the hex literal's quotes do not have to
       # survive a shell inside a shell.
       - fixture: &bad_sql
-          file: bad.sql
+          path: bad.sql
           content: |
             SELECT CAST(x'626164ff62797465' AS TEXT) AS v;
       - run:
@@ -106,7 +106,7 @@ scenarios:
     steps:
       - fixture: *seed
       - fixture:
-          file: blob.sql
+          path: blob.sql
           content: |
             SELECT x'00ff41' AS b;
       - run:
@@ -125,7 +125,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: multi.csv
+          path: multi.csv
           content: |
             a
             clean
@@ -150,7 +150,7 @@ scenarios:
     env: *hist
     steps:
       - fixture: &staff
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -158,7 +158,7 @@ scenarios:
           command: sh -c 'mkdir -p ro && chmod 500 ro'
           shell: true
       - fixture:
-          file: save.sqly
+          path: save.sqly
           content: |
             UPDATE staff SET dept = 'ops';
             .save ./ro
@@ -179,7 +179,7 @@ scenarios:
           command: sh -c 'mkdir -p locked && printf "name,dept\nalice,eng\n" > locked/staff.csv'
           shell: true
       - fixture:
-          file: inplace.sqly
+          path: inplace.sqly
           content: |
             UPDATE staff SET dept = 'ops';
             .save --in-place
@@ -237,7 +237,7 @@ scenarios:
     steps:
       - fixture: *staff
       - fixture:
-          file: typo.sqly
+          path: typo.sqly
           content: |
             SELEC bad;
             .save ./out
@@ -268,7 +268,7 @@ scenarios:
     steps:
       - fixture: *staff
       - fixture:
-          file: after.sqly
+          path: after.sqly
           content: |
             UPDATE staff SET dept = 'ops';
             .save ./out
@@ -289,7 +289,7 @@ scenarios:
     steps:
       - fixture: *staff
       - fixture:
-          file: before.sqly
+          path: before.sqly
           content: |
             CREATE TABLE scratch (id INTEGER);
             .save ./out
@@ -343,7 +343,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: money.csv
+          path: money.csv
           content: |
             name,amt
             alice,10
@@ -363,7 +363,7 @@ scenarios:
     env: *hist
     steps:
       - fixture: &labels
-          file: labels.csv
+          path: labels.csv
           content: |
             a,b,c
             1,2,x
@@ -398,7 +398,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: goods.csv
+          path: goods.csv
           content: |
             name,price
             cheap,9.99
@@ -429,12 +429,12 @@ scenarios:
   - name: says so when .import replaces a table with a different file
     steps:
       - fixture:
-          file: one/t.csv
+          path: one/t.csv
           content: |
             id,name
             1,alice
       - fixture:
-          file: two/t.csv
+          path: two/t.csv
           content: |
             id,city
             1,tokyo
@@ -452,7 +452,7 @@ scenarios:
   - name: keeps quiet when .import reloads the same file
     steps:
       - fixture: &reload
-          file: r.csv
+          path: r.csv
           content: |
             id,name
             1,alice
@@ -467,7 +467,7 @@ scenarios:
   - name: refuses an excel export whose last row is empty in every column
     steps:
       - fixture: &trailing
-          file: trail.csv
+          path: trail.csv
           content: |
             a,b
             x,1
@@ -541,7 +541,7 @@ scenarios:
     steps:
       - fixture: *reload
       - fixture:
-          file: two.sql
+          path: two.sql
           content: |
             SELECT 1 AS a;
             SELECT 2 AS b;

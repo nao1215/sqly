@@ -13,7 +13,7 @@ scenarios:
   - name: the thirty-second example prints the documented table
     steps:
       - fixture: &staff
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept,salary
             alice,eng,120
@@ -52,7 +52,7 @@ scenarios:
   - name: reports the name and row count the jq recipe reads
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -81,7 +81,7 @@ scenarios:
       os: windows
     steps:
       - fixture: &headerless
-          file: data.csv
+          path: data.csv
           content: |
             1,alice,100
             2,bob,200
@@ -154,13 +154,13 @@ scenarios:
       os: windows
     steps:
       - fixture: &orders
-          file: orders.csv
+          path: orders.csv
           content: |
             id,pid
             1,10
             2,20
       - fixture: &products
-          file: products.csv
+          path: products.csv
           content: |
             id,name
             10,widget
@@ -185,7 +185,7 @@ scenarios:
   - name: pulls a field out of a jsonl file
     steps:
       - fixture:
-          file: sample.jsonl
+          path: sample.jsonl
           content: |
             {"name":"alice","age":30}
             {"name":"bob","age":22}
@@ -200,7 +200,7 @@ scenarios:
   - name: lists the keys of json documents and reads them through a view
     steps:
       - fixture:
-          file: sample.json
+          path: sample.json
           content: |
             [
               {"name": "Alice", "age": 30, "city": "Tokyo"},
@@ -208,7 +208,7 @@ scenarios:
               {"name": "Charlie", "age": 35, "city": "Nagoya"}
             ]
       - fixture:
-          file: columns.sql
+          path: columns.sql
           content: |
             -- columns.sql
             CREATE VIEW people AS
@@ -247,12 +247,12 @@ scenarios:
   - name: loads every supported file in a directory
     steps:
       - fixture:
-          file: data/users.csv
+          path: data/users.csv
           content: |
             id,name
             1,alice
       - fixture:
-          file: data/orders.csv
+          path: data/orders.csv
           content: |
             id,user_id
             9,1
@@ -267,7 +267,7 @@ scenarios:
   - name: ranks rows with a window function
     steps:
       - fixture: &actor
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,total_gross
             Harrison Ford,4871.7
@@ -284,7 +284,7 @@ scenarios:
   - name: edits a file in place
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier,first_name
             booker12,1,Rachel
@@ -320,7 +320,7 @@ scenarios:
   - name: skips a ragged row instead of failing the import
     steps:
       - fixture: &ragged
-          file: ragged.csv
+          path: ragged.csv
           content: |
             id,name
             1,alice
@@ -361,7 +361,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: users.csv
+          path: users.csv
           content: |
             name,email
             alice,alice@example.com

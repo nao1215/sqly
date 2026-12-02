@@ -17,7 +17,7 @@ scenarios:
   - name: ".schema prints a CREATE TABLE statement for a CSV table"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -34,7 +34,7 @@ scenarios:
   - name: ".schema emits a structured object in json mode"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -58,7 +58,7 @@ scenarios:
   - name: ".schema returns the stored CREATE VIEW for a differently cased view name"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -78,7 +78,7 @@ scenarios:
   - name: ".schema errors on a missing table"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -93,7 +93,7 @@ scenarios:
   - name: ".describe lists columns and types for a CSV table"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -110,7 +110,7 @@ scenarios:
   - name: ".describe emits structured column metadata in json mode"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -134,7 +134,7 @@ scenarios:
   - name: ".describe errors on a missing table"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

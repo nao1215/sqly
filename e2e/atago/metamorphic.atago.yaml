@@ -13,7 +13,7 @@ scenarios:
   - name: COUNT(*) equals the number of selected rows
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

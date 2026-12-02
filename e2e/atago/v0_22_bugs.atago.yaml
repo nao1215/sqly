@@ -104,7 +104,7 @@ scenarios:
     env: *hist
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -164,7 +164,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: temp_only.csv
+          path: temp_only.csv
           content: |
             name,age
             alice,30
@@ -186,7 +186,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: data.jsonl
+          path: data.jsonl
           content: |
             {"id":1}
             {"id":2}
@@ -207,7 +207,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: netzero.csv
+          path: netzero.csv
           content: |
             name,age
             alice,30
@@ -229,7 +229,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: netzero_file.csv
+          path: netzero_file.csv
           content: |
             name,age
             alice,30
@@ -249,7 +249,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: genuine.csv
+          path: genuine.csv
           content: |
             name,age
             alice,30

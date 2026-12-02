@@ -10,7 +10,7 @@ scenarios:
   - name: writes a non-executable .xlsx with --output
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -85,7 +85,7 @@ scenarios:
   - name: .mode excel is refused and says what to use instead
     steps:
       - fixture: &modegone
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

@@ -12,7 +12,7 @@ scenarios:
   - name: "#42 a JSON array with null fields loads and reads back as empty CSV fields"
     steps:
       - fixture:
-          file: user.json
+          path: user.json
           content: |
             [
               {
@@ -33,7 +33,7 @@ scenarios:
   - name: "#42 a null field is JSON null, not the string null"
     steps:
       - fixture:
-          file: user.json
+          path: user.json
           content: |
             [{"user_id": "1", "first_name": null}]
       - run:
@@ -46,7 +46,7 @@ scenarios:
   - name: "#42 the report's trailing comma is an import error, not a panic"
     steps:
       - fixture:
-          file: user.json
+          path: user.json
           content: |
             [
               {
@@ -69,7 +69,7 @@ scenarios:
   - name: "#43 a numeric JSON field reads back as the number"
     steps:
       - fixture: &user43
-          file: user.json
+          path: user.json
           content: |
             [
               {
@@ -100,7 +100,7 @@ scenarios:
   - name: "#151 a CSV whose values and header hold dashes imports and prints as written"
     steps:
       - fixture: &dashes
-          file: dash-data.csv
+          path: dash-data.csv
           content: |
             item-id,name,range,note
             1,-,2020-01-01,--
@@ -151,7 +151,7 @@ scenarios:
   - name: "#218 an INTEGER column prints every digit in the table"
     steps:
       - fixture: &big
-          file: big.csv
+          path: big.csv
           content: |
             id,big,neg
             1,9007199254740993,-9007199254740993

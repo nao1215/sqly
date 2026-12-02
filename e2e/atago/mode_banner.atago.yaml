@@ -11,7 +11,7 @@ scenarios:
   - name: keeps stdout pure JSON after .mode json
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

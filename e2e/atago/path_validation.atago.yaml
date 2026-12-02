@@ -13,7 +13,7 @@ scenarios:
   - name: imports a deeply nested path
     steps:
       - fixture:
-          file: a/b/c/d/e/f/g/h/i/j/k/user.csv
+          path: a/b/c/d/e/f/g/h/i/j/k/user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -32,7 +32,7 @@ scenarios:
       # %2f is two literal characters, not a path separator, so this is a normal
       # filename — the guard must not treat it as traversal.
       - fixture:
-          file: "..%2fuser.csv"
+          path: "..%2fuser.csv"
           content: |
             user_name,identifier
             booker12,1
@@ -67,12 +67,12 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: real.csv
+          path: real.csv
           content: |
             user_name,identifier
             booker12,1
       - fixture:
-          file: user_alias.csv
+          path: user_alias.csv
           symlink: "${workdir}/real.csv"
       - run:
           command: sqly --inspect user_alias.csv
@@ -87,7 +87,7 @@ scenarios:
   - name: reads a file whose name starts with a dash after --
     steps:
       - fixture:
-          file: -.csv
+          path: -.csv
           content: |
             a,b
             1,2
@@ -103,7 +103,7 @@ scenarios:
   - name: reads such a name as a flag without the separator
     steps:
       - fixture:
-          file: -.csv
+          path: -.csv
           content: |
             a,b
             1,2

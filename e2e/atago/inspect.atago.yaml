@@ -10,7 +10,7 @@ scenarios:
   - name: prints a JSON report for a single file
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -33,7 +33,7 @@ scenarios:
   - name: maps every table from a multi-table ACH file to its source
     steps:
       - fixture:
-          file: ppd-debit.ach
+          path: ppd-debit.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly --inspect ppd-debit.ach
@@ -47,12 +47,12 @@ scenarios:
   - name: keeps stdout as pure JSON for a directory and stays quiet on stderr
     steps:
       - fixture:
-          file: ins/a.csv
+          path: ins/a.csv
           content: |
             user_name,identifier
             booker12,1
       - fixture:
-          file: ins/b.csv
+          path: ins/b.csv
           content: |
             id,position
             1,developrt
@@ -139,7 +139,7 @@ scenarios:
   - name: prints no row data by default
     steps:
       - fixture: &secrets
-          file: secrets.csv
+          path: secrets.csv
           content: |
             id,note
             1,SENTINEL_FIRST_ROW
@@ -196,7 +196,7 @@ scenarios:
     steps:
       - fixture: *secrets
       - fixture:
-          file: same_version.py
+          path: same_version.py
           content: |
             import json
 

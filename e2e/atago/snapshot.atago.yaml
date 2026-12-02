@@ -17,7 +17,7 @@ scenarios:
   - name: table mode renders the ASCII result table exactly
     steps:
       - fixture: &people
-          file: people.csv
+          path: people.csv
           content: |
             name,age,city
             Alice,30,Tokyo

@@ -16,12 +16,12 @@ scenarios:
   - name: runs dot-commands and SQL from one file
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             a,b
             1,2
       - fixture:
-          file: s.sqly
+          path: s.sqly
           content: |
             UPDATE t SET b = 9;
             .save --in-place
@@ -41,12 +41,12 @@ scenarios:
       os: windows
     steps:
       - fixture: &rows
-          file: t.csv
+          path: t.csv
           content: |
             a,b
             1,2
       - fixture:
-          file: s.sqly
+          path: s.sqly
           content: |
             .mode csv
             SELECT b FROM t;
@@ -70,7 +70,7 @@ scenarios:
     steps:
       - fixture: *rows
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT 1;
             .save --in-place
@@ -88,7 +88,7 @@ scenarios:
     steps:
       - fixture: *rows
       - fixture:
-          file: s.sqly
+          path: s.sqly
           content: |
             SELECT 1;
       - run:
@@ -102,7 +102,7 @@ scenarios:
     steps:
       - fixture: *rows
       - fixture:
-          file: s.sqly
+          path: s.sqly
           content: |
             SELECT 1;
       - run:
@@ -118,7 +118,7 @@ scenarios:
   - name: leaves stdin free for a piped dataset
     steps:
       - fixture:
-          file: s.sqly
+          path: s.sqly
           content: |
             .mode csv
             SELECT COUNT(*) AS n FROM stdin;
@@ -138,7 +138,7 @@ scenarios:
     steps:
       - fixture: *rows
       - fixture:
-          file: empty.sqly
+          path: empty.sqly
           content: "   \n"
       - run:
           command: sqly --script-file empty.sqly t.csv
@@ -161,7 +161,7 @@ scenarios:
     steps:
       - fixture: *rows
       - fixture:
-          file: s.sqly
+          path: s.sqly
           content: |
             SELECT 1;
             SELECT * FROM no_such_table;
@@ -176,6 +176,6 @@ scenarios:
           # The .save after the failure never ran, so the source is untouched.
           file:
             path: t.csv
-            equals: |
+            equals_bytes: |
               a,b
               1,2

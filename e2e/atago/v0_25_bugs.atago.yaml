@@ -15,7 +15,7 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -151,7 +151,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: "space dir/d.csv"
+          path: "space dir/d.csv"
           content: |
             a
             1

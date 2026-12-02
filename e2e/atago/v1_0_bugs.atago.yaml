@@ -29,7 +29,7 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &t
-          file: t.csv
+          path: t.csv
           content: |
             g,v
             a,10
@@ -74,7 +74,7 @@ scenarios:
     steps:
       - fixture: *t
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             -- don't panic
             SELECT 1 AS x /* it's fine */;
@@ -91,7 +91,7 @@ scenarios:
     steps:
       - fixture: *t
       - fixture:
-          file: s.sqly
+          path: s.sqly
           content: |
             .tables
             SELECT 1 AS x -- don't panic
@@ -151,7 +151,7 @@ scenarios:
     steps:
       - fixture: *t
       - fixture: &dialectScript
-          file: d.sqly
+          path: d.sqly
           content: |
             .dialect mysql
             SELECT g, v FROM t;
@@ -284,7 +284,7 @@ scenarios:
     steps:
       - fixture: *t
       - fixture:
-          file: multi.sql
+          path: multi.sql
           content: |
             SELECT 1;
             SELECT * FROM nope;
@@ -394,7 +394,7 @@ scenarios:
     steps:
       - fixture: *t
       - fixture:
-          file: dots.sqly
+          path: dots.sqly
           content: |
             .tables
       - run:
@@ -409,7 +409,7 @@ scenarios:
     steps:
       - fixture: *t
       - fixture:
-          file: mixed.sqly
+          path: mixed.sqly
           content: |
             .tables
             SELECT g FROM t;

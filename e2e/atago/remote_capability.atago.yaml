@@ -48,7 +48,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: report.sql
+          path: report.sql
           content: |
             SELECT * FROM users;
       - run:
@@ -64,7 +64,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: update.sqly
+          path: update.sqly
           content: |
             SELECT * FROM users;
       - run:
@@ -104,7 +104,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: fetch.sqly
+          path: fetch.sqly
           content: |
             SELECT 1 AS before_the_import;
             .import https://sqly-e2e.invalid/users.csv
@@ -123,7 +123,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: local.csv
+          path: local.csv
           content: |
             a
             1
@@ -142,7 +142,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: local.csv
+          path: local.csv
           content: |
             a
             1

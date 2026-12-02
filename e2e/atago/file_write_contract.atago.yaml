@@ -26,12 +26,12 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &tabbed
-          file: tabbed.csv
+          path: tabbed.csv
           content: |
             a
             "x	y"
       - fixture:
-          file: keep.ltsv
+          path: keep.ltsv
           content: |
             a:precious
       - run:
@@ -40,7 +40,7 @@ scenarios:
           exit_code: 4
           file:
             path: keep.ltsv
-            equals: |
+            equals_bytes: |
               a:precious
 
   - name: names the destination rather than the scratch file when a write fails
@@ -48,7 +48,7 @@ scenarios:
     steps:
       - fixture: *tabbed
       - fixture:
-          file: keep.ltsv
+          path: keep.ltsv
           content: |
             a:precious
       - run:
@@ -64,7 +64,7 @@ scenarios:
     steps:
       - fixture: *tabbed
       - fixture:
-          file: keep.ltsv
+          path: keep.ltsv
           content: |
             a:precious
       - run:
@@ -81,12 +81,12 @@ scenarios:
     env: *hist
     steps:
       - fixture: &rows
-          file: rows.csv
+          path: rows.csv
           content: |
             a
             1
       - fixture:
-          file: out.csv
+          path: out.csv
           content: |
             old
           mode: "0640"
@@ -107,7 +107,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: perm.csv
+          path: perm.csv
           content: |
             a
             1
@@ -210,7 +210,7 @@ scenarios:
     steps:
       - fixture: *rows
       - fixture:
-          file: more.csv
+          path: more.csv
           content: |
             b
             2
@@ -235,12 +235,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: good.csv
+          path: good.csv
           content: |
             a
             1
       - fixture:
-          file: bad.ach
+          path: bad.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly good.csv bad.ach
@@ -262,12 +262,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: good.csv
+          path: good.csv
           content: |
             a
             1
       - fixture:
-          file: bad.ach
+          path: bad.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sh -c "printf 'UPDATE good SET a = 9;\nUPDATE bad_entries SET amount = 999999999999;\n.save --in-place\n' | sqly good.csv bad.ach; ls -a | grep -c 'sqly-save\\|sqly-bak' || true"
@@ -281,12 +281,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: one.csv
+          path: one.csv
           content: |
             a
             1
       - fixture:
-          file: two.csv
+          path: two.csv
           content: |
             b
             2
@@ -313,12 +313,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: real/u.csv
+          path: real/u.csv
           content: |
             id,name
             1,alice
       - fixture:
-          file: link.csv
+          path: link.csv
           symlink: real/u.csv
       - run:
           command: sqly link.csv
@@ -343,12 +343,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: real/u.csv
+          path: real/u.csv
           content: |
             id,name
             1,alice
       - fixture:
-          file: link.csv
+          path: link.csv
           symlink: real/u.csv
       - run:
           command: sqly link.csv
@@ -372,16 +372,16 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: rows2.csv
+          path: rows2.csv
           content: |
             a
             1
       - fixture:
-          file: real/out.csv
+          path: real/out.csv
           content: |
             old
       - fixture:
-          file: out-link.csv
+          path: out-link.csv
           symlink: real/out.csv
       - run:
           command: sqly --output-format csv --output out-link.csv --sql "SELECT a FROM rows2" rows2.csv

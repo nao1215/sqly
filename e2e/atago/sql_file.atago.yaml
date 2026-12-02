@@ -11,13 +11,13 @@ scenarios:
   - name: runs a multiline query loaded from a file against a file input
     steps:
       - fixture: &actor
-          file: actor.csv
+          path: actor.csv
           content: |
             actor
             Adam Sandler
             Harrison Ford
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             -- top actor by name
             SELECT actor
@@ -34,13 +34,13 @@ scenarios:
   - name: joins a piped --stdin-format dataset with a query loaded from a file
     steps:
       - fixture:
-          file: identifier.csv
+          path: identifier.csv
           content: |
             id,position
             1,developrt
             2,manager
       - fixture:
-          file: join.sql
+          path: join.sql
           content: |
             SELECT s.name, i.position
             FROM stdin s
@@ -63,7 +63,7 @@ scenarios:
     steps:
       - fixture: *actor
       - fixture:
-          file: multi.sql
+          path: multi.sql
           content: |
             SELECT 'first' AS x;
             SELECT 'second' AS x;
@@ -80,7 +80,7 @@ scenarios:
     steps:
       - fixture: *actor
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT 1;
       - run:
@@ -104,7 +104,7 @@ scenarios:
     steps:
       - fixture: *actor
       - fixture:
-          file: empty.sql
+          path: empty.sql
           content: ""
       - run:
           command: sqly --sql-file empty.sql actor.csv
@@ -117,7 +117,7 @@ scenarios:
     steps:
       - fixture: *actor
       - fixture:
-          file: bad.sql
+          path: bad.sql
           content: |
             SELECT 1;
             SELECT 2;

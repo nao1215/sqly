@@ -24,12 +24,12 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
       - fixture:
-          file: save.sql
+          path: save.sql
           content: |
             UPDATE user SET user_name = 'x' WHERE identifier = 1;
             .save --in-place
@@ -50,7 +50,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: imp.sql
+          path: imp.sql
           content: |
             .import user.csv
             SELECT * FROM user;
@@ -68,7 +68,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: mode.sql
+          path: mode.sql
           content: |
             SELECT user_name FROM user;
             SELECT identifier FROM user;
@@ -87,7 +87,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: mixed.sql
+          path: mixed.sql
           content: |
             CREATE TABLE made (id INTEGER);
             .save out
@@ -118,7 +118,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: lit.sql
+          path: lit.sql
           content: |
             SELECT '
             .save --in-place
@@ -137,7 +137,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: cmt.sql
+          path: cmt.sql
           content: |
             SELECT user_name FROM user; -- .save --in-place
       - run:
@@ -152,7 +152,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: blk.sql
+          path: blk.sql
           content: |
             /*
             .save --in-place
@@ -314,7 +314,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT user_name FROM user;
       - run:
@@ -370,7 +370,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT 1;
       - run:

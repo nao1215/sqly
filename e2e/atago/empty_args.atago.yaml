@@ -13,7 +13,7 @@ scenarios:
   - name: rejects .save "" and leaves the source unchanged
     steps:
       - fixture:
-          file: u.csv
+          path: u.csv
           content: |
             user_name,identifier,first_name
             booker12,1,Rachel
@@ -35,7 +35,7 @@ scenarios:
   - name: rejects .dump with an empty destination
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

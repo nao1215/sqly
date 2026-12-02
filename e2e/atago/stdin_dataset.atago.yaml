@@ -67,7 +67,7 @@ scenarios:
   - name: joins piped stdin with an imported file argument
     steps:
       - fixture:
-          file: identifier.csv
+          path: identifier.csv
           content: |
             id,position
             1,developrt
@@ -107,7 +107,7 @@ scenarios:
   - name: rejects a .save script given to --sql-file alongside a stdin dataset
     steps:
       - fixture:
-          file: save.sql
+          path: save.sql
           content: |
             UPDATE stdin SET name = 'x';
             .save --in-place
@@ -170,7 +170,7 @@ scenarios:
   - name: still reads stdin as SQL and helper commands without --stdin-format
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

@@ -12,7 +12,7 @@ scenarios:
   - name: "default dialect is sqlite (no translation)"
     steps:
       - fixture: &users
-          file: users.csv
+          path: users.csv
           content: |
             id,name,age
             1,Alice,30
@@ -307,7 +307,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: raw.sql
+          path: raw.sql
           content: |
             SELECT r'a\db' AS raw # trailing comment
             FROM users
@@ -418,7 +418,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: query.sql
+          path: query.sql
           content: |
             SELECT `name`,
                    IF(`age` >= 30, 'senior', 'junior') AS tier
@@ -500,7 +500,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: inline.sql
+          path: inline.sql
           content: |
             SELECT 1 AS x # note; more
       - run:
@@ -515,7 +515,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: hash.sql
+          path: hash.sql
           content: |
             SELECT 1 AS x; # comment
             SELECT 2 AS y;
@@ -532,7 +532,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: escaped.sql
+          path: escaped.sql
           content: |
             SELECT 'a\';b' AS x;
       - run:
@@ -547,7 +547,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: dollar.sql
+          path: dollar.sql
           content: |
             SELECT $$a;b$$ AS x;
       - run:
@@ -588,7 +588,7 @@ scenarios:
     description: "CAST(AVG(...) AS SIGNED) rounds the 47666.67 average the way MySQL does, rather than truncating it the way SQLite's own CAST would."
     steps:
       - fixture: &employees
-          file: employees.csv
+          path: employees.csv
           content: |
             id,name,dept_id,salary,hire_date
             1,Alice,10,50000,2020-03-15
@@ -597,7 +597,7 @@ scenarios:
             4,Dave,20,55000,2022-09-10
             5,Eve,10,48000,2020-11-05
       - fixture: &departments
-          file: departments.csv
+          path: departments.csv
           content: |
             dept_id,dept_name
             10,Engineering
@@ -701,7 +701,7 @@ scenarios:
   - name: ".dialect changes where a later statement ends, like --dialect does"
     steps:
       - fixture: &splitting_users
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,Alice

@@ -14,7 +14,7 @@ scenarios:
   - name: a run that succeeds exits 0
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -45,7 +45,7 @@ scenarios:
   - name: two flags that contradict exit 2
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -59,7 +59,7 @@ scenarios:
   - name: a binary output format with nowhere to write it exits 2
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -73,12 +73,12 @@ scenarios:
   - name: a helper command in a SQL file exits 2
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT 1;
             .save --in-place
@@ -92,12 +92,12 @@ scenarios:
   - name: two results in a format that cannot separate them exits 2
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT 1;
             SELECT 2;
@@ -120,7 +120,7 @@ scenarios:
   - name: one missing input among several exits 3
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -132,7 +132,7 @@ scenarios:
   - name: a --sql-file that does not exist exits 3
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -148,7 +148,7 @@ scenarios:
   - name: an output destination whose parent is missing exits 4
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -172,7 +172,7 @@ scenarios:
   - name: a save to a source format sqly cannot write exits 4
     steps:
       - fixture:
-          file: rows.json
+          path: rows.json
           content: |
             {"a": 1}
       - run:
@@ -187,7 +187,7 @@ scenarios:
   - name: an --output destination that is a source file exits 4
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -201,7 +201,7 @@ scenarios:
   - name: a .dump destination that is a source file exits 4
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -219,7 +219,7 @@ scenarios:
   - name: a value LTSV cannot represent exits 4 on stdout
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -233,7 +233,7 @@ scenarios:
   - name: a value LTSV cannot represent exits 4 when writing a file
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -247,7 +247,7 @@ scenarios:
   - name: a column set JSON cannot represent exits 4
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -261,7 +261,7 @@ scenarios:
   - name: a column set LTSV cannot represent exits 4
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -275,7 +275,7 @@ scenarios:
   - name: an --output-format that contradicts the destination extension exits 2
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -306,7 +306,7 @@ scenarios:
   - name: a .mode that contradicts a .dump destination exits 2
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             name,dept
             alice,eng
@@ -335,7 +335,7 @@ scenarios:
   - name: a query against a table that does not exist exits 1
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -349,7 +349,7 @@ scenarios:
   - name: a syntax error in a piped script exits 1
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -364,7 +364,7 @@ scenarios:
   - name: a failing run writes nothing to stdout
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           content: |
             actor,age
             Ken,40
@@ -410,7 +410,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -439,7 +439,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -468,7 +468,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -489,7 +489,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -511,7 +511,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -567,7 +567,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1

@@ -18,10 +18,10 @@ scenarios:
   - name: joins a Parquet table to a CSV table and computes a column
     steps:
       - fixture:
-          file: products.parquet
+          path: products.parquet
           from: testdata/products.parquet
       - fixture:
-          file: sales.csv
+          path: sales.csv
           content: |
             product_id,quantity
             1,3

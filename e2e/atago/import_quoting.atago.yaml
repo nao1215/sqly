@@ -10,7 +10,7 @@ scenarios:
   - name: imports a backslash-escaped space path as a single argument
     steps:
       - fixture: &spacefile
-          file: "space name.csv"
+          path: "space name.csv"
           content: |
             label,score
             alpha,1
@@ -50,7 +50,7 @@ scenarios:
   - name: imports a file inside a space-containing directory when escaped
     steps:
       - fixture:
-          file: "space dir/nested.csv"
+          path: "space dir/nested.csv"
           content: |
             label,score
             gamma,3

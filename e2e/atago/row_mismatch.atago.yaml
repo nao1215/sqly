@@ -11,7 +11,7 @@ scenarios:
   - name: default policy stops the import and reports the column mismatch
     steps:
       - fixture: &ragged
-          file: ragged.csv
+          path: ragged.csv
           content: |
             id,name,zip
             1,alice,01234
@@ -59,7 +59,7 @@ scenarios:
   - name: --row-mismatch pad rejects a long row instead of truncating it
     steps:
       - fixture:
-          file: too_many_fields.csv
+          path: too_many_fields.csv
           content: |
             id,name
             1,alice,unexpected
@@ -121,7 +121,7 @@ scenarios:
     # inputs cannot have that problem would accept the flag and never use it.
     steps:
       - fixture:
-          file: docs.jsonl
+          path: docs.jsonl
           content: |
             {"id":1}
       - run:
@@ -136,11 +136,11 @@ scenarios:
   - name: accepts an explicit policy when one of several inputs is csv
     steps:
       - fixture:
-          file: docs.jsonl
+          path: docs.jsonl
           content: |
             {"id":1}
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             a,b
             1,2
@@ -155,7 +155,7 @@ scenarios:
   - name: rejects an explicit encoding when no input is text
     steps:
       - fixture:
-          file: docs.jsonl
+          path: docs.jsonl
           content: |
             {"id":1}
       - run:

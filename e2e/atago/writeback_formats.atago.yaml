@@ -12,7 +12,7 @@ scenarios:
   - name: writes an UPDATE back to a TSV source in place
     steps:
       - fixture:
-          file: d.tsv
+          path: d.tsv
           content: "id\tv\n1\ta\n2\tb\n"
       - run:
           command: sqly d.tsv
@@ -35,7 +35,7 @@ scenarios:
     # reader kept the quotes, and every save of the file added another layer.
     steps:
       - fixture:
-          file: d.tsv
+          path: d.tsv
           content: "id\tv\n1\ta\n2\tb\n"
       - run:
           command: sqly d.tsv
@@ -49,12 +49,12 @@ scenarios:
           exit_code: 0
           file:
             path: d.tsv
-            equals: "id\tv\n11\t\"q\"\n12\t lead\n"
+            equals_bytes: "id\tv\n11\t\"q\"\n12\t lead\n"
 
   - name: a TSV value holding a tab is refused and the source is left as it was
     steps:
       - fixture:
-          file: d.tsv
+          path: d.tsv
           content: "id\tv\n1\ta\n"
       - run:
           command: sqly d.tsv
@@ -65,12 +65,12 @@ scenarios:
             contains: "TSV cannot represent"
           file:
             path: d.tsv
-            equals: "id\tv\n1\ta\n"
+            equals_bytes: "id\tv\n1\ta\n"
 
   - name: writes an UPDATE back to an LTSV source in place
     steps:
       - fixture:
-          file: d.ltsv
+          path: d.ltsv
           content: "id:1\tv:a\nid:2\tv:b\n"
       - run:
           command: sqly d.ltsv
@@ -91,7 +91,7 @@ scenarios:
   - name: writes an UPDATE back to a Parquet source in place
     steps:
       - fixture:
-          file: seed.csv
+          path: seed.csv
           content: |
             id,v
             1,a

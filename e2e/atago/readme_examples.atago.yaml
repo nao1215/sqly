@@ -11,7 +11,7 @@ scenarios:
   - name: prints the full user table as an ASCII table
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
@@ -31,7 +31,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture: &identifier
-          file: identifier.csv
+          path: identifier.csv
           content: |
             id,position
             1,developrt
@@ -49,10 +49,10 @@ scenarios:
   - name: runs the analytics script (CTE + window + GROUP BY)
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           from: testdata/actor.csv
       - fixture:
-          file: analytics.sql
+          path: analytics.sql
           from: testdata/analytics.sql
       - run:
           command: sqly --sql-file analytics.sql actor.csv
@@ -66,10 +66,10 @@ scenarios:
   - name: extracts JSON fields from a JSONL file
     steps:
       - fixture:
-          file: sample.jsonl
+          path: sample.jsonl
           from: testdata/sample.jsonl
       - fixture:
-          file: json.sql
+          path: json.sql
           from: testdata/json.sql
       - run:
           command: sqly --sql-file json.sql sample.jsonl
@@ -83,7 +83,7 @@ scenarios:
   - name: reads a gzipped CSV transparently
     steps:
       - fixture: &usergz
-          file: user.csv.gz
+          path: user.csv.gz
           from: testdata/user.csv.gz
       - run:
           command: sqly --output-format csv --sql "SELECT user_name FROM user ORDER BY identifier LIMIT 1" user.csv.gz
@@ -101,7 +101,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: serve.py
+          path: serve.py
           content: |
             # Serves the working directory like `python3 -m http.server`, on a
             # server that does not resolve its own address back to a name when
@@ -124,7 +124,7 @@ scenarios:
   - name: queries a Parquet file
     steps:
       - fixture:
-          file: products.parquet
+          path: products.parquet
           from: testdata/products.parquet
       - run:
           command: sqly --output-format csv --sql "SELECT name FROM products ORDER BY CAST(price AS REAL) DESC LIMIT 1" products.parquet
@@ -269,7 +269,7 @@ scenarios:
     steps:
       - fixture: *identifier
       - fixture:
-          file: join.sql
+          path: join.sql
           from: testdata/join.sql
       - run:
           command: sqly --stdin-format csv --sql-file join.sql identifier.csv
@@ -407,12 +407,12 @@ scenarios:
   - name: imports every supported file under a directory
     steps:
       - fixture:
-          file: imp/user.csv
+          path: imp/user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
       - fixture:
-          file: imp/identifier.csv
+          path: imp/identifier.csv
           content: |
             id,position
             1,developrt
@@ -431,7 +431,7 @@ scenarios:
   - name: loads ACH records into multiple tables
     steps:
       - fixture: &ach
-          file: ppd-debit.ach
+          path: ppd-debit.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly ppd-debit.ach
@@ -456,7 +456,7 @@ scenarios:
   - name: loads a Fedwire file into a single message table
     steps:
       - fixture:
-          file: customer-transfer.fed
+          path: customer-transfer.fed
           from: testdata/customer-transfer.fed
       - run:
           command: sqly customer-transfer.fed

@@ -16,7 +16,7 @@ scenarios:
   - name: utf-8 BOM on a CSV keeps the first column queryable by its plain name
     steps:
       - fixture:
-          file: bom.csv
+          path: bom.csv
           base64: "77u/bmFtZSxhZ2UKYWxpY2UsMzAK"
       - run:
           command: sqly --output-format csv --sql "SELECT name FROM bom WHERE age = 30" bom.csv
@@ -30,7 +30,7 @@ scenarios:
   - name: utf-8 BOM on a TSV keeps the first column queryable by its plain name
     steps:
       - fixture:
-          file: bom.tsv
+          path: bom.tsv
           base64: "77u/bmFtZQlhZ2UKYWxpY2UJMzAK"
       - run:
           command: sqly --output-format csv --sql "SELECT name FROM bom WHERE age = 30" bom.tsv
@@ -44,7 +44,7 @@ scenarios:
   - name: utf-8 BOM on an LTSV keeps the first label queryable by its plain name
     steps:
       - fixture:
-          file: bom.ltsv
+          path: bom.ltsv
           base64: "77u/bmFtZTphbGljZQlhZ2U6MzAK"
       - run:
           command: sqly --output-format csv --sql "SELECT name FROM bom WHERE age = 30" bom.ltsv
@@ -58,7 +58,7 @@ scenarios:
   - name: utf-8 BOM on a JSON array parses instead of failing
     steps:
       - fixture:
-          file: bom.json
+          path: bom.json
           base64: "77u/W3sibmFtZSI6ImFsaWNlIiwiYWdlIjozMH1d"
       - run:
           command: sqly --output-format csv --sql "SELECT json_extract(data, '$.name') AS n FROM bom" bom.json
@@ -70,7 +70,7 @@ scenarios:
   - name: utf-8 BOM on a JSONL parses instead of failing
     steps:
       - fixture:
-          file: bom.jsonl
+          path: bom.jsonl
           base64: "77u/eyJuYW1lIjoiYWxpY2UiLCJhZ2UiOjMwfQo="
       - run:
           command: sqly --output-format csv --sql "SELECT json_extract(data, '$.name') AS n FROM bom" bom.jsonl
@@ -82,7 +82,7 @@ scenarios:
   - name: utf-16 LE CSV is transcoded to UTF-8 instead of misreading columns
     steps:
       - fixture:
-          file: utf16.csv
+          path: utf16.csv
           base64: "//5uAGEAbQBlACwAYQBnAGUACgBhAGwAaQBjAGUALAAzADAACgA="
       - run:
           command: sqly --output-format csv --sql "SELECT name FROM utf16 WHERE age = 30" utf16.csv
@@ -96,7 +96,7 @@ scenarios:
   - name: --encoding shift-jis decodes a CSV without a BOM
     steps:
       - fixture:
-          file: people.csv
+          path: people.csv
           base64: "aWQsbmFtZQoxLJG+mFkKMiyJ1I5xCg=="
       - run:
           command: sqly --encoding shift-jis --output-format csv --sql "SELECT name FROM people ORDER BY id LIMIT 1" people.csv
@@ -114,7 +114,7 @@ scenarios:
   - name: refuses a Shift-JIS file read as UTF-8 instead of importing mojibake
     steps:
       - fixture: &shiftjis
-          file: people.csv
+          path: people.csv
           base64: "aWQsbmFtZQoxLJG+mFkKMiyJ1I5xCg=="
       - run:
           command: sqly --output-format json --sql "SELECT name FROM people ORDER BY id LIMIT 1" people.csv
@@ -149,7 +149,7 @@ scenarios:
     steps:
       - fixture: *shiftjis
       - fixture:
-          file: seed.csv
+          path: seed.csv
           content: |
             id
             1
@@ -182,7 +182,7 @@ scenarios:
   - name: leaves an unrelated import failure without encoding advice
     steps:
       - fixture:
-          file: dup.csv
+          path: dup.csv
           content: |
             a,a
             1,2
@@ -202,7 +202,7 @@ scenarios:
   - name: a blank header takes the name of its position
     steps:
       - fixture:
-          file: unnamed.csv
+          path: unnamed.csv
           content: |
             a,,
             1,2,3
@@ -218,7 +218,7 @@ scenarios:
   - name: says which column a duplicate name is
     steps:
       - fixture:
-          file: repeated.csv
+          path: repeated.csv
           content: |
             a,b,a
             1,2,3

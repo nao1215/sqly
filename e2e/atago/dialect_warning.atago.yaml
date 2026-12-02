@@ -22,7 +22,7 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &users
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,Alice
@@ -101,7 +101,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: many.sql
+          path: many.sql
           content: |
             SELECT COUNT(*) FROM users;
             SELECT COUNT(*) FROM users;
@@ -121,7 +121,7 @@ scenarios:
     steps:
       - fixture: *users
       - fixture:
-          file: run.sqly
+          path: run.sqly
           content: |
             .tables
             SELECT COUNT(*) FROM users;
