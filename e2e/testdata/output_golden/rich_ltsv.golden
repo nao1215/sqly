@@ -1,0 +1,4 @@
+exit: 4
+--- stderr
+failed to print table: ltsv: value for column "note" contains a tab or newline, which LTSV cannot represent; use csv or json for such values
+--- stdout
