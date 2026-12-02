@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [v1.8.0](https://github.com/nao1215/sqly/compare/v1.7.8...v1.8.0) (2026-12-02)
+
 ### Changed
 
 * A flag that v1.0.0 removed or renamed, such as `--csv`, `-c`, `--sheet`, `--import-mode`, `--stdin` or `--save`, still fails as an unknown flag with exit code 2, and the error now has a second line naming what replaced it: `--csv was removed in v1.0.0; use --output-format csv`.
