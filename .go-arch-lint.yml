@@ -30,6 +30,7 @@ vendors:
   text: { in: [golang.org/x/text/encoding, golang.org/x/text/encoding/japanese, golang.org/x/text/encoding/unicode, golang.org/x/text/transform] }
   fileparser: { in: github.com/nao1215/fileparser }
   compress: { in: github.com/klauspost/compress/zstd }
+  sys: { in: [golang.org/x/sys/unix, golang.org/x/sys/windows] }
 
 components:
   cmd:   { in: . }
@@ -113,6 +114,7 @@ deps:
       - filesql
       - go-colorable
       - prompt
+      - sys
       - tablewriter
       - text
     mayDependOn:

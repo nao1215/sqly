@@ -1,9 +1,11 @@
 package shell
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // TestProbeStdinClassifiesARedirectedFile checks what a redirected stdin is
@@ -74,4 +76,69 @@ func TestRunModeNamesItself(t *testing.T) {
 			t.Errorf("mode %d names itself %q, want %q", mode, got, want)
 		}
 	}
+}
+
+// TestStdinDrainedTellsAClosedEmptyPipeFromTheRest checks the one case in which
+// an unread pipe earns no warning: its writer closed it with nothing in it. A
+// pipe holding bytes, or one whose writer is still open, keeps the warning, and
+// looking must not take the bytes a later reader of the same pipe expects.
+func TestStdinDrainedTellsAClosedEmptyPipeFromTheRest(t *testing.T) {
+	t.Parallel()
+
+	pipe := func(t *testing.T) (*os.File, *os.File) {
+		t.Helper()
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = r.Close(); _ = w.Close() })
+		return r, w
+	}
+
+	t.Run("closed and empty is drained", func(t *testing.T) {
+		t.Parallel()
+		r, w := pipe(t)
+		_ = w.Close()
+		if !stdinDrained(r, stdinDrainWait) {
+			t.Error("stdinDrained() = false for a pipe closed with nothing in it")
+		}
+	})
+	t.Run("closed with bytes is not drained and keeps them", func(t *testing.T) {
+		t.Parallel()
+		r, w := pipe(t)
+		if _, err := w.WriteString("a,b\n"); err != nil {
+			t.Fatal(err)
+		}
+		_ = w.Close()
+		if stdinDrained(r, stdinDrainWait) {
+			t.Error("stdinDrained() = true for a pipe holding bytes")
+		}
+		got, err := io.ReadAll(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != "a,b\n" {
+			t.Errorf("pipe holds %q after the probe, want %q", got, "a,b\n")
+		}
+	})
+	t.Run("open writer is not drained", func(t *testing.T) {
+		t.Parallel()
+		r, _ := pipe(t)
+		if stdinDrained(r, time.Millisecond) {
+			t.Error("stdinDrained() = true while the writer is still open")
+		}
+	})
+	t.Run("a regular file is not a drained pipe", func(t *testing.T) {
+		t.Parallel()
+		path := filepath.Join(t.TempDir(), "empty")
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		f, err := os.Open(path) //nolint:gosec // the test's own temp file
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = f.Close() })
+		_ = stdinDrained(f, time.Millisecond) // must return, whatever it answers
+	})
 }

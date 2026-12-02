@@ -157,8 +157,8 @@ Whether stdin is a script, a dataset, or unused depends only on the flags and on
 | none | a terminal | opens the interactive shell |
 | none | a pipe or a redirected file | runs it as a script: SQL and dot-commands |
 | `--stdin-format FORMAT` | anything | imports it as the table `stdin` |
-| `--sql` / `--sql-file` / `--script-file` / `--inspect` | a terminal, `/dev/null`, or an empty file | nothing; stdin is unused |
-| `--sql` / `--sql-file` / `--script-file` / `--inspect` | a pipe or a non-empty file | nothing, and says so on stderr |
+| `--sql` / `--sql-file` / `--script-file` / `--inspect` | a terminal, `/dev/null`, an empty file, or a pipe closed with nothing in it | nothing; stdin is unused |
+| `--sql` / `--sql-file` / `--script-file` / `--inspect` | any other pipe, or a non-empty file | nothing, and says so on stderr |
 
 The last row catches `cat data.csv | sqly --sql "..." other.csv`, which looks like it feeds `data.csv` in but answers from `other.csv` alone:
 
@@ -172,7 +172,7 @@ warning: standard input was not read; --sql works from the statement on the comm
 +---+
 ```
 
-It is a warning, not a failure, because telling an empty pipe from a full one would mean reading it, which hangs on a FIFO nobody writes to. The exit code is unchanged, so a wrapper that hands every child an empty pipe keeps working.
+It is a warning, not a failure, because a pipe whose writer is still open may yet carry data, and finding out would mean reading it, which hangs on a FIFO nobody writes to. The exit code is unchanged either way. A pipe whose writer has already closed it empty, as `printf '' | sqly --sql ...` and test harnesses that pass an empty input leave it, gets no warning; sqly waits up to 50ms for that writer to close.
 
 Naming standard input as an input file works without a warning:
 
