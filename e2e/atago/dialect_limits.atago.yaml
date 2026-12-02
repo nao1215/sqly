@@ -17,7 +17,7 @@ scenarios:
   - name: an unsupported construct is named rather than passed to SQLite
     steps:
       - fixture: &rows
-          file: t.csv
+          path: t.csv
           content: |
             id,g,v
             1,a,10

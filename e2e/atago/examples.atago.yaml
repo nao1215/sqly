@@ -18,10 +18,10 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &sales
-          file: sales.csv
+          path: sales.csv
           from: ../../examples/data/sales.csv
       - fixture: &report
-          file: report.sql
+          path: report.sql
           from: ../../examples/report.sql
       - run:
           command: sqly --output-format csv --sql-file report.sql sales.csv
@@ -64,10 +64,10 @@ scenarios:
     steps:
       - fixture: *sales
       - fixture: &regions
-          file: regions.jsonl
+          path: regions.jsonl
           from: ../../examples/data/regions.jsonl
       - fixture: &join
-          file: join.sql
+          path: join.sql
           from: ../../examples/join.sql
       - run:
           command: sqly --output-format csv --sql-file join.sql sales.csv regions.jsonl
@@ -144,7 +144,7 @@ scenarios:
     steps:
       - fixture: *sales
       - fixture: &update
-          file: update.sqly
+          path: update.sqly
           from: ../../examples/update.sqly
       - run:
           command: sqly --script-file update.sqly sales.csv
@@ -184,7 +184,7 @@ scenarios:
     steps:
       - fixture: *sales
       - fixture:
-          file: update.sql
+          path: update.sql
           from: ../../examples/update.sqly
       - run:
           command: sqly --sql-file update.sql sales.csv
@@ -223,7 +223,7 @@ scenarios:
     steps:
       - fixture: *sales
       - fixture:
-          file: empty.sqly
+          path: empty.sqly
           content: ""
       - run:
           command: sqly --script-file empty.sqly sales.csv
@@ -235,7 +235,7 @@ scenarios:
     steps:
       - fixture: *sales
       - fixture:
-          file: broken.sqly
+          path: broken.sqly
           content: |
             UPDATE sales SET region = 'APAC' WHERE region = 'ASIA';
             SELECT * FROM no_such_table;
@@ -258,7 +258,7 @@ scenarios:
     steps:
       - fixture: *sales
       - fixture:
-          file: query.sqly
+          path: query.sqly
           content: |
             .mode csv
             SELECT region FROM sales ORDER BY region LIMIT 1;

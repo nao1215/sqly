@@ -10,7 +10,7 @@ scenarios:
   - name: stops later statements after a SQL failure
     steps:
       - fixture: &u
-          file: u.csv
+          path: u.csv
           content: |
             user_name,identifier,first_name
             booker12,1,Rachel

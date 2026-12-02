@@ -17,7 +17,7 @@ scenarios:
     description: "SUM(x) OVER (ORDER BY id) / 2 must keep the OVER clause on the sum. Treating the clause's parentheses as the left operand turns this into a parse error."
     steps:
       - fixture: &scores
-          file: scores.csv
+          path: scores.csv
           content: |
             id,name,score
             1,Alice,10
@@ -78,7 +78,7 @@ scenarios:
     description: "MySQL allows a column or an expression where the interval amount goes, not only a literal."
     steps:
       - fixture: &events
-          file: events.csv
+          path: events.csv
           content: |
             id,at,offset_days
             1,2026-01-01,3

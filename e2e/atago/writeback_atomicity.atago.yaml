@@ -23,10 +23,10 @@ scenarios:
   - name: a failing second ACH set leaves the first one unwritten
     steps:
       - fixture: &first_ach
-          file: adebit.ach
+          path: adebit.ach
           from: testdata/ppd-debit.ach
       - fixture: &second_ach
-          file: zdebit.ach
+          path: zdebit.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly adebit.ach zdebit.ach
@@ -51,7 +51,7 @@ scenarios:
     steps:
       - fixture: *first_ach
       - fixture:
-          file: zwire.fed
+          path: zwire.fed
           from: testdata/customer-transfer.fed
       - run:
           command: sqly adebit.ach zwire.fed
@@ -111,7 +111,7 @@ scenarios:
   - name: a write-back that succeeds still writes every target
     steps:
       - fixture: &rows
-          file: rows.csv
+          path: rows.csv
           content: |
             id,name
             1,alice

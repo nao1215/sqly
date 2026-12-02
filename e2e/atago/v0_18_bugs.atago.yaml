@@ -49,7 +49,7 @@ scenarios:
   - name: prints rows for a DML RETURNING statement
     steps:
       - fixture: &u
-          file: u.csv
+          path: u.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
@@ -92,7 +92,7 @@ scenarios:
   - name: rejects a comment-only --sql-file
     steps:
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             -- header only
             /* block */
@@ -106,12 +106,12 @@ scenarios:
   - name: strips a UTF-8 BOM from a --sql-file script
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
       - fixture:
-          file: q.sql
+          path: q.sql
           base64: "77u/U0VMRUNUIDIgQVMgeTsK"
       - run:
           command: sqly --output-format csv --sql-file q.sql user.csv
@@ -146,7 +146,7 @@ scenarios:
   - name: reports per-file provenance for a sanitized basename
     steps:
       - fixture:
-          file: dir/2023-data.csv
+          path: dir/2023-data.csv
           content: |
             id,name
             1,a
@@ -162,12 +162,12 @@ scenarios:
   - name: rejects duplicate basenames from different subdirectories
     steps:
       - fixture:
-          file: dir/a/user.csv
+          path: dir/a/user.csv
           content: |
             id,name
             1,alpha
       - fixture:
-          file: dir/b/user.csv
+          path: dir/b/user.csv
           content: |
             id,name
             2,beta
@@ -182,7 +182,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: dir/user.csv
+          path: dir/user.csv
           content: |
             user_name,identifier,first_name,last_name
             alt1,1,ALT,One
@@ -222,12 +222,12 @@ scenarios:
   - name: rejects a --save-tables destination that already exists
     steps:
       - fixture:
-          file: src/user.csv
+          path: src/user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
       - fixture:
-          file: out/user.csv
+          path: out/user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
@@ -245,7 +245,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: sample.xlsx
+          path: sample.xlsx
           from: testdata/sample.xlsx
       - run:
           command: sqly user.csv sample.xlsx

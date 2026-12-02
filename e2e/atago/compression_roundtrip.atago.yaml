@@ -13,7 +13,7 @@ scenarios:
   - name: csv round-trips through xz compression
     steps:
       - fixture: &src
-          file: src.csv
+          path: src.csv
           content: |
             id,name
             1,alicexyz

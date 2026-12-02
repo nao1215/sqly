@@ -10,12 +10,12 @@ scenarios:
   - name: fails when two inputs sanitize to the same table name
     steps:
       - fixture:
-          file: a-b.csv
+          path: a-b.csv
           content: |
             id,name
             1,A
       - fixture:
-          file: a_b.csv
+          path: a_b.csv
           content: |
             id,name
             2,B
@@ -37,7 +37,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: staff.csv
+          path: staff.csv
           content: |
             id,name
             1,A

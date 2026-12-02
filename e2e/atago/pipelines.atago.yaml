@@ -23,14 +23,14 @@ scenarios:
       os: windows
     steps:
       - fixture: &sales
-          file: sales.csv
+          path: sales.csv
           content: |
             region,amount
             east,100
             west,250
             east,50
       - fixture:
-          file: serve.py
+          path: serve.py
           content: |
             # Serves the working directory like `python3 -m http.server`, on a
             # server that does not resolve its own address back to a name when
@@ -60,7 +60,7 @@ scenarios:
       os: windows
     steps:
       - fixture: &logs
-          file: logs.csv
+          path: logs.csv
           content: |
             path,status
             /a,200
@@ -82,7 +82,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: events.jsonl
+          path: events.jsonl
           content: |
             {"id":1,"user":{"name":"alice"},"level":"info"}
             {"id":2,"user":{"name":"bob"},"level":"error"}
@@ -149,7 +149,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: users.csv
+          path: users.csv
           content: |
             id,email
             1,a@example.com

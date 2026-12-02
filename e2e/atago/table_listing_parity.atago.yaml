@@ -13,13 +13,13 @@ scenarios:
   - name: import, .tables, and --inspect agree on what was loaded
     steps:
       - fixture: &sales
-          file: sales.csv
+          path: sales.csv
           content: |
             id,amount
             1,100
             2,250
       - fixture: &customers
-          file: customers.csv
+          path: customers.csv
           content: |
             id,name
             1,alice
@@ -54,12 +54,12 @@ scenarios:
   - name: a directory import counts the tables it created
     steps:
       - fixture:
-          file: data/sales.csv
+          path: data/sales.csv
           content: |
             id,amount
             1,100
       - fixture:
-          file: data/customers.csv
+          path: data/customers.csv
           content: |
             id,name
             1,alice

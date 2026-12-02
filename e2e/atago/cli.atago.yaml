@@ -48,7 +48,7 @@ scenarios:
   - name: fails on invalid SQL with --sql
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -71,7 +71,7 @@ scenarios:
   - name: reports an invalid output format as a CLI error
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -85,13 +85,13 @@ scenarios:
   - name: joins two imported files
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
             jenkins46,2
       - fixture:
-          file: identifier.csv
+          path: identifier.csv
           content: |
             id,position
             1,developrt
@@ -110,7 +110,7 @@ scenarios:
   - name: writes JSON results to the given path with --output
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -127,7 +127,7 @@ scenarios:
   - name: applies an output-mode flag placed after the file path
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -145,7 +145,7 @@ scenarios:
   - name: fails fast on an unknown flag after the file path
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

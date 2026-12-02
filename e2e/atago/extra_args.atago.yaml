@@ -9,7 +9,7 @@ scenarios:
   - name: rejects .schema with an extra argument
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

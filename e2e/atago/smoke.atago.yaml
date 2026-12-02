@@ -11,7 +11,7 @@ scenarios:
   - name: count rows in a CSV fixture
     steps:
       - fixture:
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,Alice
@@ -26,7 +26,7 @@ scenarios:
   - name: filter rows and select a column
     steps:
       - fixture:
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,Alice
@@ -41,7 +41,7 @@ scenarios:
   - name: markdown output format works
     steps:
       - fixture:
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,Alice

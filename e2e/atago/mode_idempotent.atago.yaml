@@ -12,7 +12,7 @@ scenarios:
   - name: .mode to the current mode is accepted and changes nothing
     steps:
       - fixture: &rows
-          file: t.csv
+          path: t.csv
           content: |
             id,v
             1,a
@@ -71,7 +71,7 @@ scenarios:
   - name: a script may restate the import mode the flag already selected
     steps:
       - fixture:
-          file: ragged.csv
+          path: ragged.csv
           content: |
             id,v
             1,a

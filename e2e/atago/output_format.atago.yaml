@@ -18,7 +18,7 @@ scenarios:
   - name: "--output-format json renders results as a JSON array"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -46,7 +46,7 @@ scenarios:
   - name: "--output-format json prints [] for an empty result"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -67,7 +67,7 @@ scenarios:
   - name: "--output-format ltsv refuses an empty result rather than writing an unreadable file"
     steps:
       - fixture: &user_csv
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -101,7 +101,7 @@ scenarios:
   - name: "--output-format jsonl renders one JSON object per line"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -125,7 +125,7 @@ scenarios:
   - name: "--output-format jsonl prints nothing for an empty result"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -141,7 +141,7 @@ scenarios:
   - name: "--output-format csv renders header and rows as CSV"
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1

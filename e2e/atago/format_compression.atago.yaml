@@ -14,7 +14,7 @@ scenarios:
   - name: tsv round-trips through gzip
     steps:
       - fixture: &tsv
-          file: s.tsv
+          path: s.tsv
           content: "id\tv\n1\ta\n2\tb\n"
       - run:
           command: sqly --output-format tsv --sql "SELECT * FROM s ORDER BY id" s.tsv --output o.tsv.gz
@@ -34,7 +34,7 @@ scenarios:
   - name: ltsv round-trips through gzip
     steps:
       - fixture:
-          file: s.ltsv
+          path: s.ltsv
           content: "id:1\tv:a\nid:2\tv:b\n"
       - run:
           command: sqly --output-format ltsv --sql "SELECT * FROM s ORDER BY id" s.ltsv --output o.ltsv.gz

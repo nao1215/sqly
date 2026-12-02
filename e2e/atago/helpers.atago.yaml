@@ -27,7 +27,7 @@ scenarios:
   - name: .cd changes directory with a relative path and reports it
     steps:
       - fixture:
-          file: testdata/x.csv
+          path: testdata/x.csv
           content: |
             id,name
             1,a
@@ -47,7 +47,7 @@ scenarios:
       USERPROFILE: "${workdir}/home"
     steps:
       - fixture:
-          file: home/sqly_tilde.csv
+          path: home/sqly_tilde.csv
           content: |
             id,name
             1,foo
@@ -63,7 +63,7 @@ scenarios:
     env: *home
     steps:
       - fixture:
-          file: home/sqly_tilde.csv
+          path: home/sqly_tilde.csv
           content: |
             id,name
             1,foo
@@ -88,7 +88,7 @@ scenarios:
   - name: keeps --output-format json stdout parseable when .clear precedes a query
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -104,7 +104,7 @@ scenarios:
   - name: .import imports a quoted path containing a space as one argument
     steps:
       - fixture:
-          file: "sqly_e2e space.csv"
+          path: "sqly_e2e space.csv"
           content: |
             id,name
             1,foo
@@ -153,12 +153,12 @@ scenarios:
   - name: .ls lists the working directory and a named subdirectory
     steps:
       - fixture:
-          file: alpha.csv
+          path: alpha.csv
           content: |
             id
             1
       - fixture:
-          file: sub/beta.csv
+          path: sub/beta.csv
           content: |
             id
             1
@@ -176,7 +176,7 @@ scenarios:
   - name: .ls fails on a missing directory
     steps:
       - fixture:
-          file: alpha.csv
+          path: alpha.csv
           content: |
             id
             1
@@ -192,7 +192,7 @@ scenarios:
     env: *home
     steps:
       - fixture:
-          file: home/x.csv
+          path: home/x.csv
           content: |
             id
             1
@@ -207,7 +207,7 @@ scenarios:
   - name: .cd fails on a missing directory
     steps:
       - fixture:
-          file: alpha.csv
+          path: alpha.csv
           content: |
             id
             1
@@ -226,7 +226,7 @@ scenarios:
   - name: .describe fails on a missing table
     steps:
       - fixture:
-          file: alpha.csv
+          path: alpha.csv
           content: |
             id
             1
@@ -253,7 +253,7 @@ scenarios:
   - name: .header is not a command, and .describe is what replaced it
     steps:
       - fixture: &headergone
-          file: alpha.csv
+          path: alpha.csv
           content: |
             id,name
             1,alice
@@ -291,7 +291,7 @@ scenarios:
   - name: .edit is refused in a script and says what to do instead
     steps:
       - fixture:
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,Alice
@@ -310,7 +310,7 @@ scenarios:
   - name: .theme with a name no theme has is refused
     steps:
       - fixture:
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,Alice

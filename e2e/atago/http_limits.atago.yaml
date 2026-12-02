@@ -23,7 +23,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: server.py
+          path: server.py
           content: |
             import http.server
 
@@ -56,7 +56,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: server.py
+          path: server.py
           content: |
             import http.server
 
@@ -91,12 +91,12 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
       - fixture:
-          file: server.py
+          path: server.py
           content: |
             import http.server
 

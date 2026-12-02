@@ -27,7 +27,7 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &u
-          file: u.csv
+          path: u.csv
           content: |
             id,name
             1,alice
@@ -121,7 +121,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: pay.ach
+          path: pay.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly pay.ach
@@ -140,7 +140,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: pay.ach
+          path: pay.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly pay.ach
@@ -166,10 +166,10 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: shop/sample.xlsx
+          path: shop/sample.xlsx
           from: testdata/sheets_many.xlsx
       - fixture:
-          file: shop/sample_test.csv
+          path: shop/sample_test.csv
           content: |
             id,label
             1,from-the-csv
@@ -197,12 +197,12 @@ scenarios:
     env: *hist
     steps:
       - fixture: &shop_a
-          file: shop/a.csv
+          path: shop/a.csv
           content: |
             id,label
             1,a-original
       - fixture: &shop_b
-          file: shop/b.csv
+          path: shop/b.csv
           content: |
             id,label
             1,b-original
@@ -233,7 +233,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: shop/only.csv
+          path: shop/only.csv
           content: |
             id,label
             1,original
@@ -256,7 +256,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: collide.xlsx
+          path: collide.xlsx
           from: testdata/sheets_collide.xlsx
       - run:
           command: sqly --sql "SELECT 1" collide.xlsx
@@ -272,7 +272,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: collide.xlsx
+          path: collide.xlsx
           from: testdata/sheets_collide.xlsx
       - run:
           command: sqly collide.xlsx
@@ -286,7 +286,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: fine.xlsx
+          path: fine.xlsx
           from: testdata/sheets_many.xlsx
       - run:
           command: sqly fine.xlsx

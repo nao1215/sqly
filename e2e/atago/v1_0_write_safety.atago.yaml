@@ -23,7 +23,7 @@ scenarios:
   - name: --row-mismatch skip reports how much of the file it dropped
     steps:
       - fixture:
-          file: ragged.csv
+          path: ragged.csv
           content: |
             a,b
             1,2
@@ -42,7 +42,7 @@ scenarios:
   - name: an import that dropped nothing says nothing
     steps:
       - fixture:
-          file: clean.csv
+          path: clean.csv
           content: |
             a,b
             1,2
@@ -62,7 +62,7 @@ scenarios:
   - name: .save --in-place refuses a read-only source and leaves it whole
     steps:
       - fixture:
-          file: locked.csv
+          path: locked.csv
           content: |
             name,age
             ken,40
@@ -90,12 +90,12 @@ scenarios:
   - name: --output refuses a read-only destination
     steps:
       - fixture: &source
-          file: src.csv
+          path: src.csv
           content: |
             a
             9
       - fixture: &dest
-          file: dest.csv
+          path: dest.csv
           content: |
             a
             1
@@ -152,7 +152,7 @@ scenarios:
   - name: an xlsx export with NULL cells loses no row and no column
     steps:
       - fixture:
-          file: nulls.csv
+          path: nulls.csv
           content: |
             id,note
             1,keep

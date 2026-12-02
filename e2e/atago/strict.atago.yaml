@@ -26,7 +26,7 @@ scenarios:
   - name: SQL syntax error exits 1 and keeps stdout clean
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             id
             1
@@ -42,7 +42,7 @@ scenarios:
   - name: querying a missing table names it in the diagnostics
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             id
             1
@@ -58,7 +58,7 @@ scenarios:
   - name: a successful query emits no error-looking text anywhere
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             id,name
             1,Alice

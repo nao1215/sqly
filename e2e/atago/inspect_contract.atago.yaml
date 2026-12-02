@@ -16,17 +16,17 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &abc
-          file: c.csv
+          path: c.csv
           content: |
             v
             3
       - fixture:
-          file: a.csv
+          path: a.csv
           content: |
             v
             1
       - fixture:
-          file: b.csv
+          path: b.csv
           content: |
             v
             2
@@ -41,7 +41,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: cols.csv
+          path: cols.csv
           content: |
             zebra,alpha,middle
             1,2,3
@@ -56,7 +56,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: ordered.csv
+          path: ordered.csv
           content: |
             v
             first
@@ -74,7 +74,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: stable.csv
+          path: stable.csv
           content: |
             a,b
             1,x
@@ -93,7 +93,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: schema.csv
+          path: schema.csv
           content: |
             a
             1
@@ -108,7 +108,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: blank.csv
+          path: blank.csv
           content: |
             a,b
             ,x
@@ -126,7 +126,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: big.csv
+          path: big.csv
           content: |
             n
             9223372036854775807
@@ -146,12 +146,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: seed.csv
+          path: seed.csv
           content: |
             a
             1
       - fixture:
-          file: bad.sql
+          path: bad.sql
           content: |
             SELECT CAST(x'626164ff62797465' AS TEXT) AS v;
       - run:
@@ -168,7 +168,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: any.csv
+          path: any.csv
           content: |
             a
             1
@@ -185,7 +185,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: any.csv
+          path: any.csv
           content: |
             a
             1
@@ -200,7 +200,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: any.csv
+          path: any.csv
           content: |
             a
             1
@@ -215,7 +215,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: typed.csv
+          path: typed.csv
           content: |
             t
             00123
@@ -232,7 +232,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: quiet.csv
+          path: quiet.csv
           content: |
             a
             1
@@ -250,7 +250,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: other.csv
+          path: other.csv
           content: |
             a
             1
@@ -294,10 +294,10 @@ scenarios:
     env: *hist
     steps:
       - fixture: &workbook
-          file: book.xlsx
+          path: book.xlsx
           from: testdata/sheets_visibility.xlsx
       - fixture: &sourcecheck
-          file: check.py
+          path: check.py
           content: |
             import json
 
@@ -335,10 +335,10 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: xl/book.xlsx
+          path: xl/book.xlsx
           from: testdata/sheets_visibility.xlsx
       - fixture:
-          file: check_dir.py
+          path: check_dir.py
           content: |
             import json
 

@@ -7,14 +7,14 @@ scenarios:
   - name: csv join output stays exact
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
             jenkins46,2,Mary,Jenkins
             smith79,3,Jamie,Smith
       - fixture:
-          file: identifier.csv
+          path: identifier.csv
           content: |
             id,position
             1,developer
@@ -30,7 +30,7 @@ scenarios:
   - name: tsv output stays exact
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
@@ -56,10 +56,10 @@ scenarios:
   - name: multiline sql-file output stays exact
     steps:
       - fixture:
-          file: actor.csv
+          path: actor.csv
           from: testdata/actor.csv
       - fixture:
-          file: query.sql
+          path: query.sql
           content: |
             -- top actor by name
             SELECT actor
@@ -76,7 +76,7 @@ scenarios:
   - name: numeric sort output stays exact
     steps:
       - fixture:
-          file: numeric.csv
+          path: numeric.csv
           content: |
             id,name
             1,John
@@ -94,7 +94,7 @@ scenarios:
   - name: excel import to csv output stays exact
     steps:
       - fixture:
-          file: sample.xlsx
+          path: sample.xlsx
           from: testdata/sample.xlsx
       - run:
           command: sqly --output-format csv --sql "SELECT * FROM sample_test_sheet" sample.xlsx

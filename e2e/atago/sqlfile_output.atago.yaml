@@ -11,13 +11,13 @@ scenarios:
   - name: exports a single-SELECT script to the output file with clean stdout
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
             jenkins46,2
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT user_name FROM user ORDER BY identifier LIMIT 1;
       - run:
@@ -36,7 +36,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             CREATE TEMP TABLE picked AS SELECT user_name FROM user;
             SELECT * FROM picked ORDER BY user_name LIMIT 1;
@@ -56,7 +56,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             CREATE TEMP TABLE t AS SELECT 1 AS x;
       - run:
@@ -73,7 +73,7 @@ scenarios:
     steps:
       - fixture: *user
       - fixture:
-          file: q.sql
+          path: q.sql
           content: |
             SELECT user_name FROM user LIMIT 1;
             SELECT identifier FROM user LIMIT 1;

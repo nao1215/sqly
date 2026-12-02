@@ -21,14 +21,14 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
             jenkins46,2,Mary,Jenkins
             smith79,3,Jamie,Smith
       - fixture: &serve
-          file: serve.py
+          path: serve.py
           content: |
             # Serves the working directory like `python3 -m http.server`, on a
             # server that does not resolve its own address back to a name when
@@ -57,7 +57,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier,first_name,last_name
             booker12,1,Rachel,Booker
@@ -95,7 +95,7 @@ scenarios:
   - name: names the scheme for a file:// URL and points at the plain path
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -129,7 +129,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: serve_redirect.py
+          path: serve_redirect.py
           content: |
             import http.server, socketserver, threading, time
             CSV = b"a,b\n1,x\n"
@@ -165,7 +165,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: serve_named.py
+          path: serve_named.py
           content: |
             import http.server, socketserver, threading, time
             CSV = b"a,b\n1,x\n"

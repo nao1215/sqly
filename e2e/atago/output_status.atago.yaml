@@ -19,7 +19,7 @@ scenarios:
   - name: keeps stdout empty for --output and reports on stderr
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -55,7 +55,7 @@ scenarios:
   - name: keeps stdout free of the .dump status line
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -75,7 +75,7 @@ scenarios:
   - name: keeps the .save confirmation off stdout
     steps:
       - fixture:
-          file: u.csv
+          path: u.csv
           content: |
             user_name,identifier
             booker12,1

@@ -14,7 +14,7 @@ scenarios:
   - name: imports a file whose name begins with query_result_
     steps:
       - fixture: &report
-          file: query_result_report.csv
+          path: query_result_report.csv
           content: |
             id,amount
             1,100
@@ -77,7 +77,7 @@ scenarios:
   - name: lists a query_result_ table created by CREATE TABLE
     steps:
       - fixture:
-          file: sample.csv
+          path: sample.csv
           content: |
             id
             1
@@ -97,7 +97,7 @@ scenarios:
   - name: keeps SQLite internal tables out of .tables
     steps:
       - fixture:
-          file: sample.csv
+          path: sample.csv
           content: |
             id
             1

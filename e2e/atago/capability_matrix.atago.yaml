@@ -32,7 +32,7 @@ scenarios:
   - name: refuses to write a json source back
     steps:
       - fixture:
-          file: rows.json
+          path: rows.json
           content: |
             {"a": 1}
       - run:
@@ -48,7 +48,7 @@ scenarios:
   - name: refuses to write an excel source back
     steps:
       - fixture:
-          file: book.xlsx
+          path: book.xlsx
           from: testdata/sample.xlsx
       - run:
           command: sqly book.xlsx
@@ -64,7 +64,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             a,b
             1,2
@@ -79,7 +79,7 @@ scenarios:
   - name: writes a parquet source back
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             a,b
             1,2
@@ -109,7 +109,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             a,b
             1,2
@@ -143,7 +143,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             a,b
             1,2
@@ -164,7 +164,7 @@ scenarios:
   - name: refuses a binary result format with nowhere to write it
     steps:
       - fixture:
-          file: t.csv
+          path: t.csv
           content: |
             a,b
             1,2

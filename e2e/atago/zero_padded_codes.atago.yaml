@@ -11,7 +11,7 @@ scenarios:
   - name: preserves leading zeros on a zip-code column
     steps:
       - fixture:
-          file: zip.csv
+          path: zip.csv
           content: |
             zip
             02134
@@ -28,7 +28,7 @@ scenarios:
   - name: types a zero-padded column as text
     steps:
       - fixture:
-          file: zip.csv
+          path: zip.csv
           content: |
             zip
             02134
@@ -43,7 +43,7 @@ scenarios:
   - name: keeps a lone zero as an integer
     steps:
       - fixture:
-          file: flag.csv
+          path: flag.csv
           content: |
             flag
             0
@@ -59,7 +59,7 @@ scenarios:
   - name: keeps exact values when a code column also holds non-numeric text
     steps:
       - fixture:
-          file: mix.csv
+          path: mix.csv
           content: |
             code
             02134

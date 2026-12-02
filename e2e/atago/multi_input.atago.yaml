@@ -18,20 +18,20 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &users
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,alice
             2,bob
       - fixture: &orders
-          file: orders.csv
+          path: orders.csv
           content: |
             id,user_id,amount
             10,1,100
             11,2,250
             12,1,50
       - fixture: &products
-          file: products.csv
+          path: products.csv
           content: |
             id,label
             1,widget
@@ -92,24 +92,24 @@ scenarios:
     env: *hist
     steps:
       - fixture: &mixed_users
-          file: users.csv
+          path: users.csv
           content: |
             id,name
             1,alice
             2,bob
       - fixture: &mixed_scores
-          file: scores.tsv
+          path: scores.tsv
           content: "id\tscore\n1\t90\n2\t80\n"
       - fixture: &mixed_events
-          file: events.jsonl
+          path: events.jsonl
           content: |
             {"id":1,"kind":"login"}
             {"id":2,"kind":"logout"}
       - fixture: &mixed_parquet
-          file: products.parquet
+          path: products.parquet
           from: testdata/products.parquet
       - fixture: &mixed_book
-          file: book.xlsx
+          path: book.xlsx
           from: testdata/sheets_visibility.xlsx
       - run:
           command: sqly users.csv scores.tsv events.jsonl products.parquet book.xlsx
@@ -143,12 +143,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: types.csv
+          path: types.csv
           content: |
             n,r,t,u
             42,1.5,007,café
       - fixture:
-          file: nulls.jsonl
+          path: nulls.jsonl
           content: |
             {"a":null}
       - run:
@@ -205,12 +205,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: data/users.csv
+          path: data/users.csv
           content: |
             id,name
             1,alice
       - fixture:
-          file: extra.csv
+          path: extra.csv
           content: |
             id,note
             1,hello
@@ -228,7 +228,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: data/users.csv
+          path: data/users.csv
           content: |
             id,name
             1,alice
@@ -246,12 +246,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: a/book.csv
+          path: a/book.csv
           content: |
             v
             from-a
       - fixture:
-          file: b/book.csv
+          path: b/book.csv
           content: |
             v
             from-b
@@ -272,12 +272,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: a/book.csv
+          path: a/book.csv
           content: |
             v
             from-a
       - fixture:
-          file: b/book.csv
+          path: b/book.csv
           content: |
             v
             from-b
@@ -295,12 +295,12 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: a/user-data.csv
+          path: a/user-data.csv
           content: |
             v
             hyphen
       - fixture:
-          file: b/user data.csv
+          path: b/user data.csv
           content: |
             v
             space
@@ -317,17 +317,17 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: a/book.csv
+          path: a/book.csv
           content: |
             v
             from-a
       - fixture:
-          file: b/book.csv
+          path: b/book.csv
           content: |
             v
             from-b
       - fixture:
-          file: other.csv
+          path: other.csv
           content: |
             v
             unrelated
@@ -350,17 +350,17 @@ scenarios:
     env: *hist
     steps:
       - fixture: &alpha
-          file: alpha.csv
+          path: alpha.csv
           content: |
             v
             1
       - fixture: &beta
-          file: beta.csv
+          path: beta.csv
           content: |
             v
             2
       - fixture: &broken_book
-          file: broken.xlsx
+          path: broken.xlsx
           from: testdata/corrupt_truncated.xlsx
       - run:
           command: sqly
@@ -418,7 +418,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: kept.csv
+          path: kept.csv
           content: |
             v
             before
@@ -446,7 +446,7 @@ scenarios:
     steps:
       - fixture: *alpha
       - fixture:
-          file: packed.csv.zst
+          path: packed.csv.zst
           from: testdata/corrupt_truncated.csv.zst
       - run:
           command: sqly --sql "SELECT 1" alpha.csv packed.csv.zst
@@ -464,7 +464,7 @@ scenarios:
       - fixture: *beta
       - fixture: *broken_book
       - fixture:
-          file: repaired.csv
+          path: repaired.csv
           content: |
             v
             9

@@ -12,7 +12,7 @@ scenarios:
   - name: round-trips an ACH file through .save --in-place after an UPDATE
     steps:
       - fixture: &ach
-          file: payment.ach
+          path: payment.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly payment.ach
@@ -50,7 +50,7 @@ scenarios:
   - name: round-trips a Fedwire file through .save --in-place after an UPDATE
     steps:
       - fixture:
-          file: transfer.fed
+          path: transfer.fed
           from: testdata/customer-transfer.fed
       - run:
           command: sqly transfer.fed
@@ -110,7 +110,7 @@ scenarios:
   - name: refuses an input whose table name is reserved by filesql
     steps:
       - fixture:
-          file: _filesql_report.csv
+          path: _filesql_report.csv
           content: |
             id,amount
             1,100

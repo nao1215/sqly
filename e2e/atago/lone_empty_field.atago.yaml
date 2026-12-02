@@ -16,7 +16,7 @@ scenarios:
   - name: a one-column export keeps its empty rows through a reimport
     steps:
       - fixture: &src
-          file: src.csv
+          path: src.csv
           content: |
             v,w
             alice,1
@@ -28,7 +28,7 @@ scenarios:
           exit_code: 0
           file:
             path: out.csv
-            equals: "v\nalice\n\"\"\nbob\n"
+            equals_bytes: "v\nalice\n\"\"\nbob\n"
       - run:
           command: sqly --output-format csv --sql "SELECT COUNT(*) AS n FROM out" out.csv
       - assert:
@@ -65,7 +65,7 @@ scenarios:
           exit_code: 0
           file:
             path: out.tsv
-            equals: "v\nalice\n\nbob\n"
+            equals_bytes: "v\nalice\n\nbob\n"
       - run:
           command: sqly --output-format json --sql "SELECT v FROM out" out.tsv
       - assert:
@@ -93,7 +93,7 @@ scenarios:
           exit_code: 0
           file:
             path: out.csv
-            equals: "v\nalice\n\"\"\nbob\n"
+            equals_bytes: "v\nalice\n\"\"\nbob\n"
       - run:
           command: sqly --output-format csv --sql "SELECT COUNT(*) AS n FROM out" out.csv
       - assert:
@@ -115,7 +115,7 @@ scenarios:
           exit_code: 0
           file:
             path: out.tsv
-            equals: "v\nalice\n\nbob\n"
+            equals_bytes: "v\nalice\n\nbob\n"
       - run:
           command: sqly --output-format json --sql "SELECT v FROM out" out.tsv
       - assert:
@@ -150,7 +150,7 @@ scenarios:
   - name: a multi-column row of empty values keeps its delimiters
     steps:
       - fixture:
-          file: two.csv
+          path: two.csv
           content: |
             a,b
             ,
@@ -160,7 +160,7 @@ scenarios:
           exit_code: 0
           file:
             path: out.csv
-            equals: "a,b\n,\n"
+            equals_bytes: "a,b\n,\n"
       - run:
           command: sqly --output-format csv --sql "SELECT COUNT(*) AS n FROM out" out.csv
       - assert:

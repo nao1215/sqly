@@ -50,7 +50,7 @@ scenarios:
   - name: an interactive query prints its result table
     steps:
       - fixture: &people
-          file: people.csv
+          path: people.csv
           content: |
             name,age,city
             Alice,30,Tokyo
@@ -289,7 +289,7 @@ scenarios:
   - name: a refused remote .import leaves the session running
     steps:
       - fixture: &capability_people
-          file: people.csv
+          path: people.csv
           content: |
             name,age,city
             Alice,30,Tokyo
@@ -642,7 +642,7 @@ scenarios:
     steps:
       - fixture: *capability_people
       - fixture:
-          file: fake-editor.sh
+          path: fake-editor.sh
           mode: "0755"
           content: |
             #!/bin/sh
@@ -684,7 +684,7 @@ scenarios:
     steps:
       - fixture: *capability_people
       - fixture:
-          file: echo-editor.sh
+          path: echo-editor.sh
           mode: "0755"
           content: |
             #!/bin/sh
@@ -722,7 +722,7 @@ scenarios:
     steps:
       - fixture: *capability_people
       - fixture:
-          file: refusing-editor.sh
+          path: refusing-editor.sh
           mode: "0755"
           content: |
             #!/bin/sh
@@ -1219,7 +1219,7 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture: &history_people
-          file: people.csv
+          path: people.csv
           content: |
             id,name
             1,Alice

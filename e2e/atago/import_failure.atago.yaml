@@ -15,7 +15,7 @@ scenarios:
   - name: fails query mode when one input cannot be read, and keeps stdout clean
     steps:
       - fixture: &user
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -90,7 +90,7 @@ scenarios:
   - name: refuses a CSV whose header repeats a column name
     steps:
       - fixture:
-          file: dup.csv
+          path: dup.csv
           content: |
             a,a
             1,2
@@ -106,7 +106,7 @@ scenarios:
   - name: refuses a file with nothing in it
     steps:
       - fixture:
-          file: empty.csv
+          path: empty.csv
           content: ""
       - run:
           command: sqly --sql "SELECT 1" empty.csv
@@ -122,7 +122,7 @@ scenarios:
   - name: reads a header-only file as a table with no rows
     steps:
       - fixture:
-          file: hdronly.csv
+          path: hdronly.csv
           content: |
             a,b
       - run:

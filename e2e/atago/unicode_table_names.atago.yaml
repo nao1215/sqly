@@ -14,7 +14,7 @@ scenarios:
   - name: queries a table named in Japanese by its own name
     steps:
       - fixture: &sales
-          file: 売上.csv
+          path: 売上.csv
           content: |
             id,amount
             1,100
@@ -34,7 +34,7 @@ scenarios:
     steps:
       - fixture: *sales
       - fixture: &customers
-          file: 顧客.csv
+          path: 顧客.csv
           content: |
             id,name
             1,alice
@@ -50,7 +50,7 @@ scenarios:
   - name: keeps a Cyrillic file name
     steps:
       - fixture:
-          file: Данные.csv
+          path: Данные.csv
           content: |
             id,value
             1,42
@@ -67,7 +67,7 @@ scenarios:
   - name: keeps an accented Latin file name
     steps:
       - fixture:
-          file: café.csv
+          path: café.csv
           content: |
             id,city
             1,Paris
@@ -111,7 +111,7 @@ scenarios:
   - name: still drops punctuation and symbols from a file name
     steps:
       - fixture:
-          file: 売上@2026!.csv
+          path: 売上@2026!.csv
           content: |
             id
             1
@@ -128,7 +128,7 @@ scenarios:
   - name: falls back for a name with no letters or digits
     steps:
       - fixture:
-          file: "@#$.csv"
+          path: "@#$.csv"
           content: |
             id
             7
@@ -163,7 +163,7 @@ scenarios:
   - name: names an Excel sheet written in a non-Latin script
     steps:
       - fixture:
-          file: book.xlsx
+          path: book.xlsx
           from: testdata/sheet_with_accents.xlsx
       - run:
           command: sqly --output-format csv --sql 'SELECT COUNT(*) AS c FROM "book_Café"' book.xlsx

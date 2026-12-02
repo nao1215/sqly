@@ -23,7 +23,7 @@ scenarios:
       SQLY_HISTORY_PATH: "${workdir}/history"
     steps:
       - fixture:
-          file: many.xlsx
+          path: many.xlsx
           from: testdata/sheets_many.xlsx
       - run:
           command: sqly many.xlsx
@@ -40,7 +40,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: many.xlsx
+          path: many.xlsx
           from: testdata/sheets_many.xlsx
       - run:
           command: sqly --sql "SELECT b FROM many_Second" many.xlsx
@@ -53,7 +53,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: hundred.xlsx
+          path: hundred.xlsx
           from: testdata/sheets_hundred.xlsx
       - run:
           command: sqly --sql "SELECT a FROM hundred_S119" hundred.xlsx
@@ -66,7 +66,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: hundred.xlsx
+          path: hundred.xlsx
           from: testdata/sheets_hundred.xlsx
       - run:
           command: sqly --output-format csv --sql "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name LIKE 'hundred_%'" hundred.xlsx
@@ -87,7 +87,7 @@ scenarios:
     env: *hist
     steps:
       - fixture: &visibility
-          file: book.xlsx
+          path: book.xlsx
           from: testdata/sheets_visibility.xlsx
       - run:
           command: sqly book.xlsx
@@ -150,7 +150,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: many.xlsx
+          path: many.xlsx
           from: testdata/sheets_many.xlsx
       - run:
           command: sqly --output-format csv --sql "SELECT a FROM many_Sheet1" many.xlsx
@@ -237,7 +237,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: books/book.xlsx
+          path: books/book.xlsx
           from: testdata/sheets_visibility.xlsx
       - run:
           command: sqly books
@@ -255,7 +255,7 @@ scenarios:
       os: windows
     steps:
       - fixture:
-          file: book.xlsx
+          path: book.xlsx
           from: testdata/sheets_visibility.xlsx
       - run:
           command: sh -c 'gzip -c book.xlsx > packed.xlsx.gz && printf ".tables\n" | sqly packed.xlsx.gz'
@@ -275,7 +275,7 @@ scenarios:
     env: *hist
     steps:
       - fixture: &collide
-          file: clash.xlsx
+          path: clash.xlsx
           from: testdata/sheets_hidden_collision.xlsx
       - run:
           command: sqly --output-format csv --sql "SELECT v FROM clash_Q1_sales" clash.xlsx
@@ -305,7 +305,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -321,7 +321,7 @@ scenarios:
     steps:
       - fixture: *visibility
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -350,7 +350,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: empty.xlsx
+          path: empty.xlsx
           from: testdata/sheets_empty.xlsx
       - run:
           command: sqly empty.xlsx
@@ -365,7 +365,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: headeronly.xlsx
+          path: headeronly.xlsx
           from: testdata/sheets_headeronly.xlsx
       - run:
           command: sqly --output-format csv --sql "SELECT COUNT(*) AS n FROM headeronly_Sheet1" headeronly.xlsx
@@ -378,7 +378,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: blank.xlsx
+          path: blank.xlsx
           from: testdata/sheets_totally_empty.xlsx
       - run:
           command: sqly --sql "SELECT 1" blank.xlsx
@@ -394,7 +394,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: broken.xlsx
+          path: broken.xlsx
           content: |
             this is not a zip archive
       - run:
@@ -408,7 +408,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: odd.xlsx
+          path: odd.xlsx
           from: testdata/sheets_odd_names.xlsx
       - run:
           command: sqly --sql "SELECT a FROM odd_with_space" odd.xlsx
@@ -421,7 +421,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: odd.xlsx
+          path: odd.xlsx
           from: testdata/sheets_odd_names.xlsx
       - run:
           command: sqly --sql "SELECT a FROM odd_sheet_1numeric" odd.xlsx
@@ -434,7 +434,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: odd.xlsx
+          path: odd.xlsx
           from: testdata/sheets_odd_names.xlsx
       - run:
           command: sqly odd.xlsx
@@ -448,7 +448,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: odd.xlsx
+          path: odd.xlsx
           from: testdata/sheets_odd_names.xlsx
       - run:
           command: sqly --sql 'SELECT a FROM "odd_日本語"' odd.xlsx
@@ -461,7 +461,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: odd.xlsx
+          path: odd.xlsx
           from: testdata/sheets_odd_names.xlsx
       - run:
           command: sqly --sql "SELECT a FROM odd_select" odd.xlsx
@@ -474,7 +474,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: names.xlsx
+          path: names.xlsx
           from: testdata/sheets_names.xlsx
       - run:
           command: sqly --sql "SELECT a FROM names_x1" names.xlsx
@@ -487,10 +487,10 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: a.xlsx
+          path: a.xlsx
           from: testdata/sheets_many.xlsx
       - fixture:
-          file: b.xlsx
+          path: b.xlsx
           from: testdata/sheets_many.xlsx
       - run:
           command: sqly a.xlsx b.xlsx
@@ -506,7 +506,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: many.xlsx
+          path: many.xlsx
           from: testdata/sheets_many.xlsx
       - run:
           command: sqly --output-format csv --sql "SELECT s.a, t.b FROM many_Sheet1 s CROSS JOIN many_Second t" many.xlsx
@@ -519,7 +519,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: many.xlsx
+          path: many.xlsx
           from: testdata/sheets_many.xlsx
       - run:
           command: sqly --inspect many.xlsx
@@ -538,7 +538,7 @@ scenarios:
     env: *hist
     steps:
       - fixture: &visibility_inspect
-          file: book.xlsx
+          path: book.xlsx
           from: testdata/sheets_visibility.xlsx
       - run:
           command: sqly --inspect book.xlsx
@@ -680,7 +680,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: rows.csv
+          path: rows.csv
           content: |
             id
             1
@@ -719,7 +719,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: dup.xlsx
+          path: dup.xlsx
           from: testdata/sheet_whitespace_duplicate.xlsx
       - run:
           command: sqly --sql "SELECT 1" dup.xlsx
@@ -739,7 +739,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: dup.csv
+          path: dup.csv
           content: |
             name, name 
             alice,bob
@@ -758,7 +758,7 @@ scenarios:
     env: *hist
     steps:
       - fixture:
-          file: exact.xlsx
+          path: exact.xlsx
           from: testdata/sheet_exact_duplicate.xlsx
       - run:
           command: sqly --sql "SELECT 1" exact.xlsx

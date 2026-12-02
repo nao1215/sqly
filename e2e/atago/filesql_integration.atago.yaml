@@ -11,7 +11,7 @@ scenarios:
   - name: imports and queries a CSV file
     steps:
       - fixture:
-          file: user.csv
+          path: user.csv
           content: |
             user_name,identifier
             booker12,1
@@ -28,7 +28,7 @@ scenarios:
   - name: imports and queries a JSONL file
     steps:
       - fixture:
-          file: sample.jsonl
+          path: sample.jsonl
           from: testdata/sample.jsonl
       - run:
           command: sqly sample.jsonl
@@ -41,7 +41,7 @@ scenarios:
   - name: imports and queries a Parquet file
     steps:
       - fixture:
-          file: products.parquet
+          path: products.parquet
           from: testdata/products.parquet
       - run:
           command: sqly products.parquet
@@ -54,7 +54,7 @@ scenarios:
   - name: imports and queries an Excel file
     steps:
       - fixture:
-          file: sample.xlsx
+          path: sample.xlsx
           from: testdata/sample.xlsx
       - run:
           command: sqly sample.xlsx
@@ -67,7 +67,7 @@ scenarios:
   - name: imports and queries an ACH file
     steps:
       - fixture:
-          file: ppd-debit.ach
+          path: ppd-debit.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly ppd-debit.ach
@@ -80,7 +80,7 @@ scenarios:
   - name: imports and queries a Fedwire file
     steps:
       - fixture:
-          file: customer-transfer.fed
+          path: customer-transfer.fed
           from: testdata/customer-transfer.fed
       - run:
           command: sqly customer-transfer.fed
@@ -93,7 +93,7 @@ scenarios:
   - name: preserves filesql-detected column types for schema inspection
     steps:
       - fixture:
-          file: products.parquet
+          path: products.parquet
           from: testdata/products.parquet
       - run:
           command: sqly products.parquet
@@ -108,7 +108,7 @@ scenarios:
   - name: produces identical tables on repeated ACH imports
     steps:
       - fixture:
-          file: ppd-debit.ach
+          path: ppd-debit.ach
           from: testdata/ppd-debit.ach
       - run:
           command: sqly ppd-debit.ach
