@@ -1,0 +1,9 @@
+exit: 0
+--- stderr
+--- stdout
+id,name,note,score,code,high,missing,blank
+1,Alice,"first line
+second line",9.5,007,1,,
+2,"Bob ""the builder""",plain,10,042,1,,
+3,"Carol, Jr.",,,,,,
+4,Dave,tab	here,-0.25,100,0,,

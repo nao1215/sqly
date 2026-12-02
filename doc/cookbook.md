@@ -267,6 +267,28 @@ sqly --output-format csv --output flat.csv \
             FROM sample" sample.jsonl
 ```
 
+Give the fields column names with a view. List the keys the documents use
+(`--inspect --inspect-sample 1` shows one document whole), then write one
+`json_extract` per key into a `.sql` file and query the view:
+
+```shell
+sqly --output-format csv --sql "SELECT DISTINCT j.key FROM sample s, json_each(s.data) j ORDER BY j.key" sample.json
+```
+
+```sql
+-- columns.sql
+CREATE VIEW people AS
+  SELECT json_extract(data, '$.name') AS name,
+         json_extract(data, '$.age')  AS age,
+         json_extract(data, '$.city') AS city
+  FROM sample;
+SELECT name, age FROM people WHERE age >= 30 ORDER BY name;
+```
+
+```shell
+sqly --output-format csv --sql-file columns.sql sample.json
+```
+
 ## Excel workbooks
 
 Each sheet the workbook shows becomes a table named `filename_sheetname`. Start
@@ -688,6 +710,13 @@ if [ "$(sqly --output-format csv --sql "SELECT COUNT(*) FROM users WHERE email =
   echo "found rows with no email" >&2
   exit 1
 fi
+```
+
+Let the query be the test. `grep -qx 1` exits 0 only when the last line is
+`1`, so the check also fails when sqly itself fails and prints nothing:
+
+```shell
+sqly --output-format csv --sql "SELECT COUNT(*) = 0 FROM users WHERE email = ''" users.csv | tail -n 1 | grep -qx 1
 ```
 
 Feed the result to another tool:

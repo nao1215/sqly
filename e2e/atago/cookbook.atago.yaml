@@ -197,6 +197,39 @@ scenarios:
             line: 2
             equals: alice
 
+  - name: lists the keys of json documents and reads them through a view
+    steps:
+      - fixture:
+          file: sample.json
+          content: |
+            [
+              {"name": "Alice", "age": 30, "city": "Tokyo"},
+              {"name": "Bob", "age": 25, "city": "Osaka"},
+              {"name": "Charlie", "age": 35, "city": "Nagoya"}
+            ]
+      - fixture:
+          file: columns.sql
+          content: |
+            -- columns.sql
+            CREATE VIEW people AS
+              SELECT json_extract(data, '$.name') AS name,
+                     json_extract(data, '$.age')  AS age,
+                     json_extract(data, '$.city') AS city
+              FROM sample;
+            SELECT name, age FROM people WHERE age >= 30 ORDER BY name;
+      - run:
+          command: sqly --output-format csv --sql "SELECT DISTINCT j.key FROM sample s, json_each(s.data) j ORDER BY j.key" sample.json
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "key\nage\ncity\nname\n"
+      - run:
+          command: sqly --output-format csv --sql-file columns.sql sample.json
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "name,age\nAlice,30\nCharlie,35\n"
+
   - name: counts rows piped in on stdin
     # Needs a POSIX shell for the pipeline.
     skip:
@@ -321,3 +354,27 @@ scenarios:
               - alice
               - bob
               - carol
+
+  - name: lets the query be the test of a shell check
+    # Needs a POSIX shell for the pipeline.
+    skip:
+      os: windows
+    steps:
+      - fixture:
+          file: users.csv
+          content: |
+            name,email
+            alice,alice@example.com
+            bob,
+      - run:
+          command: sh -c "sqly --output-format csv --sql \"SELECT COUNT(*) = 0 FROM users WHERE email = ''\" users.csv | tail -n 1 | grep -qx 1"
+      - assert:
+          exit_code: 1
+      - run:
+          command: sh -c "sqly --output-format csv --sql \"SELECT COUNT(*) = 0 FROM users WHERE email = '' AND name = 'carol'\" users.csv | tail -n 1 | grep -qx 1"
+      - assert:
+          exit_code: 0
+      - run:
+          command: sh -c "sqly --output-format csv --sql \"SELECT COUNT(*) = 0 FROM no_such_table\" users.csv | tail -n 1 | grep -qx 1"
+      - assert:
+          exit_code: 1

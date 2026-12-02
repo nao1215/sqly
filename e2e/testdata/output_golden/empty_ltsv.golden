@@ -1,0 +1,4 @@
+exit: 4
+--- stderr
+failed to print table: ltsv: cannot export a result with no rows; LTSV records its columns on each row, so the file would be empty; use csv/tsv/json
+--- stdout

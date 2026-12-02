@@ -1,0 +1,4 @@
+exit: 4
+--- stderr
+failed to print table: tsv: value for column "note" contains a tab or newline, which TSV cannot represent; use csv or json for such values
+--- stdout

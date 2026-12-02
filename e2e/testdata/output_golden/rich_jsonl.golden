@@ -1,0 +1,7 @@
+exit: 0
+--- stderr
+--- stdout
+{"id":1,"name":"Alice","note":"first line\nsecond line","score":9.5,"code":"007","high":1,"missing":null,"blank":""}
+{"id":2,"name":"Bob \"the builder\"","note":"plain","score":10,"code":"042","high":1,"missing":null,"blank":""}
+{"id":3,"name":"Carol, Jr.","note":"","score":null,"code":"","high":null,"missing":null,"blank":""}
+{"id":4,"name":"Dave","note":"tab\there","score":-0.25,"code":"100","high":0,"missing":null,"blank":""}

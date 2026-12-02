@@ -4,6 +4,12 @@
 
 ### Changed
 
+* A flag that v1.0.0 removed or renamed, such as `--csv`, `-c`, `--sheet`, `--import-mode`, `--stdin` or `--save`, still fails as an unknown flag with exit code 2, and the error now has a second line naming what replaced it: `--csv was removed in v1.0.0; use --output-format csv`.
+* `--sql`, `--sql-file`, `--script-file` and `--inspect` no longer warn that standard input was not read when it is a pipe closed with nothing in it, as in `printf '' | sqly --sql ...` or a test harness that passes an empty input. sqly waits up to 50ms for the writer to close the pipe and never reads from it. A pipe that holds data, or whose writer stays open, still gets the warning.
+* Cookbook: JSON fields as named columns through a `CREATE VIEW` in a `--sql-file`, after listing the documents' keys with `json_each`, and a shell check whose exit status is the query's answer (`... | tail -n 1 | grep -qx 1`).
+* Tests: the bytes, stderr and exit code of every output format (table, vertical, csv, tsv, ltsv, json, jsonl, markdown, and excel and parquet read back) are pinned for a result with an embedded newline, quotes, a comma, a tab, NULL, an empty string, zero-padded text and a boolean expression, and for an empty result.
+* Tests: the reproduction steps of #42 and #43 (a JSON array with null and numeric fields), #151 (a CSV holding `-`) and #218 (an INTEGER column and a SUM of integers print every digit) run as E2E scenarios.
+* Tests: the release asset names (`sqly_VERSION_OS_ARCH.tar.gz`, `.zip` on Windows), `checksums.txt`, the cosign bundle `checksums.txt.sigstore.json`, the signing workflow `.github/workflows/release.yml` and the `sqly` / `sqly.exe` binary at each archive's root are pinned, from `.goreleaser.yml` and from the snapshot build on every pull request.
 * Tests: mutation testing runs gomagi instead of gremlins, on every package of each pull request rather than only the changed lines.
 
 ## [v1.7.8](https://github.com/nao1215/sqly/compare/v1.7.7...v1.7.8) (2026-11-27)

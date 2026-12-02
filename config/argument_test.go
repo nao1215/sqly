@@ -11,6 +11,7 @@ import (
 	"github.com/nao1215/filesql/dialect"
 	"github.com/nao1215/sqly/domain/model"
 	"github.com/nao1215/sqly/testutil"
+	"github.com/spf13/pflag"
 )
 
 func TestNewArg(t *testing.T) {
@@ -314,6 +315,13 @@ func TestNewArg(t *testing.T) {
 				}
 				if !strings.Contains(err.Error(), "unknown") {
 					t.Errorf("error for %s = %v, want unknown flag error", legacyFlag, err)
+				}
+				if !strings.Contains(err.Error(), "\n"+legacyFlag+" was removed in v1.0.0; use --output-format ") {
+					t.Errorf("error for %s = %q, want a second line pointing at --output-format", legacyFlag, err)
+				}
+				var notExist *pflag.NotExistError
+				if !errors.As(err, &notExist) {
+					t.Errorf("error for %s no longer unwraps to pflag's unknown-flag error", legacyFlag)
 				}
 			})
 		}

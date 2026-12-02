@@ -41,6 +41,48 @@ require_glob "deb package" "$DIST/*.deb"
 require_glob "rpm package" "$DIST/*.rpm"
 require_glob "apk package" "$DIST/*.apk"
 
+# The asset names, the checksum list and the binary at each archive's root are
+# what package managers compute and extract: sqly_VERSION_OS_ARCH.tar.gz (zip on
+# Windows, VERSION without a leading v) holding sqly or sqly.exe at its root,
+# listed in checksums.txt. release_contract_test.go pins the configuration that
+# produces them; this checks what the configuration actually produced.
+for target in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64 windows_arm64; do
+  case "$target" in
+    windows_*) ext=zip; bin=sqly.exe ;;
+    *) ext=tar.gz; bin=sqly ;;
+  esac
+  found=""
+  for f in "$DIST"/sqly_*_"$target"."$ext"; do
+    [ -e "$f" ] || continue
+    found="$f"
+  done
+  if [ -z "$found" ]; then
+    echo "MISSING: archive sqly_VERSION_${target}.${ext}" >&2
+    fail=1
+    continue
+  fi
+  name=$(basename "$found")
+  if ! printf '%s\n' "$name" | grep -Eq "^sqly_[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?_${target}\.${ext}\$"; then
+    echo "MISSING: archive name $name is not sqly_VERSION_${target}.${ext}" >&2
+    fail=1
+  fi
+  if ! awk -v want="$name" '$2 == want && $1 ~ /^[0-9a-f]+$/ && length($1) == 64 { found = 1 } END { exit !found }' "$DIST/checksums.txt"; then
+    echo "MISSING: $name in checksums.txt" >&2
+    fail=1
+  fi
+  if [ "$ext" = zip ]; then
+    entries=$(unzip -Z1 "$found")
+  else
+    entries=$(tar -tzf "$found")
+  fi
+  if printf '%s\n' "$entries" | grep -Fqx "$bin"; then
+    echo "ok: $name holds $bin at its root"
+  else
+    echo "MISSING: $bin at the root of $name" >&2
+    fail=1
+  fi
+done
+
 # Extract the host (linux amd64) archive and run the binary to prove it executes
 # after packaging, not just that `go build` succeeded.
 host_archive=""

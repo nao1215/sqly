@@ -278,16 +278,53 @@ scenarios:
             contains: "standard input was not read"
 
   - name: stays quiet when standard input is empty
+    skip:
+      os: windows
     env: *hist
     steps:
       - fixture: *user
       - run:
-          command: sqly --output-format csv --sql "SELECT user_name FROM user" user.csv
-          stdin: ""
+          command: sh -c "printf '' | sqly --output-format csv --sql 'SELECT user_name FROM user' user.csv"
       - assert:
           exit_code: 0
+          stdout:
+            equals: "user_name\nbooker12\n"
           stderr:
-            not_contains: "standard input"
+            empty: true
+
+  - name: prints the same stdout for an empty pipe as for /dev/null
+    skip:
+      os: windows
+    env: *hist
+    steps:
+      - fixture: *user
+      - run:
+          command: sh -c "sqly --sql 'SELECT user_name FROM user' user.csv </dev/null >null.txt && printf '' | sqly --sql 'SELECT user_name FROM user' user.csv >pipe.txt && cmp null.txt pipe.txt && cat pipe.txt"
+      - assert:
+          exit_code: 0
+          stdout:
+            contains: booker12
+          stderr:
+            empty: true
+
+  - name: stays quiet for an empty pipe under --sql-file and --inspect
+    skip:
+      os: windows
+    env: *hist
+    steps:
+      - fixture: *user
+      - fixture:
+          file: q.sql
+          content: |
+            SELECT user_name FROM user;
+      - run:
+          command: sh -c "printf '' | sqly --output-format csv --sql-file q.sql user.csv && printf '' | sqly --inspect user.csv >/dev/null"
+      - assert:
+          exit_code: 0
+          stdout:
+            equals: "user_name\nbooker12\n"
+          stderr:
+            empty: true
 
   - name: stays quiet when a piped dataset is claimed by --stdin-format
     env: *hist

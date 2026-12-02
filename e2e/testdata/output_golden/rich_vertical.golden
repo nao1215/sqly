@@ -1,0 +1,40 @@
+exit: 0
+--- stderr
+--- stdout
+-[ RECORD 1 ]-----------------------------------------------
+id      | 1
+name    | Alice
+note    | first line
+second line
+score   | 9.5
+code    | 007
+high    | 1
+missing | 
+blank   | 
+-[ RECORD 2 ]-----------------------------------------------
+id      | 2
+name    | Bob "the builder"
+note    | plain
+score   | 10
+code    | 042
+high    | 1
+missing | 
+blank   | 
+-[ RECORD 3 ]-----------------------------------------------
+id      | 3
+name    | Carol, Jr.
+note    | 
+score   | 
+code    | 
+high    | 
+missing | 
+blank   | 
+-[ RECORD 4 ]-----------------------------------------------
+id      | 4
+name    | Dave
+note    | tab	here
+score   | -0.25
+code    | 100
+high    | 0
+missing | 
+blank   | 

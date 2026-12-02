@@ -1,0 +1,3 @@
+# The output goldens are compared byte for byte; a checkout must not rewrite
+# their line endings.
+e2e/testdata/output_golden/** -text

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/nao1215/sqly/config"
 )
@@ -133,21 +134,27 @@ func (s *Shell) planRun() (runPlan, error) {
 // "..." other.csv` looks like it feeds data.csv in, and it does not: the answer
 // comes from other.csv alone and looks perfectly correct. So sqly says so.
 //
-// It says so rather than failing, because it cannot tell a pipe carrying a file
-// from a pipe carrying nothing without reading it, and reading it is what hangs
-// on a FIFO with no writer.
+// It says so rather than failing, because a pipe whose writer is still open may
+// yet carry a file, and finding out would mean reading it, which hangs on a
+// FIFO with no writer.
 //
 // The pipe is not always the user's doing. A harness that hands its child a
 // reader gets a pipe whether or not anything is written to it — Go's os/exec
 // creates one for any non-*os.File Stdin, including an empty strings.Reader, and
 // test runners and CI wrappers do the same. (An os/exec Cmd with a nil Stdin
 // gets the null device instead, which is the quiet case above.) Those runs must
-// keep working, so the exit code does not change and only stderr does.
+// keep working, so the exit code does not change and only stderr does. A pipe
+// whose writer already closed it empty, as an empty printf piped into sqly or
+// those harnesses leave it, holds nothing sqly ignored, so it gets no warning.
 func (s *Shell) planWithQuerySource(plan runPlan) (runPlan, error) {
 	if plan.stdinIsDataset || s.stdinNamedAsInput() {
 		return plan, nil
 	}
-	switch s.stdinKind() {
+	kind := s.stdinKind()
+	if kind == stdinPipe && s.stdinPipeDrained() {
+		return plan, nil
+	}
+	switch kind {
 	case stdinPipe, stdinFile:
 		fmt.Fprintf(config.Stderr,
 			"warning: standard input was not read; %s works from %s. To query it, add --stdin-format FORMAT.\n",
@@ -157,6 +164,22 @@ func (s *Shell) planWithQuerySource(plan runPlan) (runPlan, error) {
 		// run would be throwing away, so there is nothing to mention.
 	}
 	return plan, nil
+}
+
+// stdinDrainWait bounds how long sqly waits for the writer of an empty pipe to
+// close it. In an empty printf piped into sqly, printf may still be exiting
+// when sqly starts. The wait is only spent when the writer keeps the pipe open and writes
+// nothing; a pipe with bytes in it or already closed answers at once.
+const stdinDrainWait = 50 * time.Millisecond
+
+// stdinPipeDrained reports whether stdin is a pipe that was closed with
+// nothing in it.
+func (s *Shell) stdinPipeDrained() bool {
+	file, ok := s.stdin.(*os.File)
+	if !ok {
+		return false
+	}
+	return stdinDrained(file, stdinDrainWait)
 }
 
 // stdinNamedAsInput reports whether an input argument is standard input under one

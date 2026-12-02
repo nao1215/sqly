@@ -179,7 +179,7 @@ func newArg(args []string) (*Arg, error) {
 	flag.BoolVarP(&arg.HelpFlag, "help", "h", false, "print this help and exit")
 	flag.BoolVarP(&arg.VersionFlag, "version", "v", false, "print the sqly version and exit")
 	if err := flag.Parse(args[1:]); err != nil {
-		return nil, err
+		return nil, withRemovedFlagHint(err)
 	}
 
 	// Reject other flags given an explicit empty value for the same reason: each
