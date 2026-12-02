@@ -9,6 +9,7 @@
 
 * Tests: the bytes, stderr and exit code of every output format (table, vertical, csv, tsv, ltsv, json, jsonl, markdown, and excel and parquet read back) are pinned for a result with an embedded newline, quotes, a comma, a tab, NULL, an empty string, zero-padded text and a boolean expression, and for an empty result.
 * Tests: the reproduction steps of #42 and #43 (a JSON array with null and numeric fields), #151 (a CSV holding `-`) and #218 (an INTEGER column and a SUM of integers print every digit, never in exponent form) run as E2E scenarios.
+* Tests: the release asset names (`sqly_VERSION_OS_ARCH.tar.gz`, `.zip` on Windows), `checksums.txt`, the cosign bundle `checksums.txt.sigstore.json`, the signing workflow `.github/workflows/release.yml` and the `sqly` / `sqly.exe` binary at each archive's root are pinned, from `.goreleaser.yml` and from the snapshot build on every pull request.
 * Tests: mutation testing runs gomagi instead of gremlins, on every package of each pull request rather than only the changed lines.
 
 ## [v1.7.8](https://github.com/nao1215/sqly/compare/v1.7.7...v1.7.8) (2026-11-27)
