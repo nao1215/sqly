@@ -26,6 +26,13 @@ func TestWithRemovedFlagHintLeavesOtherErrorsAlone(t *testing.T) {
 			t.Errorf("NewArg() error = %v, want an unknown-flag error with no hint", err)
 		}
 	})
+	t.Run("a shorthand letter written as a long flag", func(t *testing.T) {
+		t.Parallel()
+		_, err := NewArg([]string{"sqly", "--c"})
+		if err == nil || strings.Contains(err.Error(), "was removed") {
+			t.Errorf("NewArg() error = %v, want no hint: --c was never a flag", err)
+		}
+	})
 	t.Run("a removed long flag given a value", func(t *testing.T) {
 		t.Parallel()
 		_, err := NewArg([]string{"sqly", "--sheet=Sheet1"})

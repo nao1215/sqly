@@ -66,7 +66,7 @@ for target in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64 wi
     echo "MISSING: archive name $name is not sqly_VERSION_${target}.${ext}" >&2
     fail=1
   fi
-  if ! grep -Eq "^[0-9a-f]{64}  ${name}\$" "$DIST/checksums.txt"; then
+  if ! awk -v want="$name" '$2 == want && $1 ~ /^[0-9a-f]+$/ && length($1) == 64 { found = 1 } END { exit !found }' "$DIST/checksums.txt"; then
     echo "MISSING: $name in checksums.txt" >&2
     fail=1
   fi
@@ -75,7 +75,7 @@ for target in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64 windows_amd64 wi
   else
     entries=$(tar -tzf "$found")
   fi
-  if printf '%s\n' "$entries" | grep -qx "$bin"; then
+  if printf '%s\n' "$entries" | grep -Fqx "$bin"; then
     echo "ok: $name holds $bin at its root"
   else
     echo "MISSING: $bin at the root of $name" >&2

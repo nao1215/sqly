@@ -24,25 +24,16 @@ const (
 // spelling alive. The hint tells a user running an old command line what to
 // type now.
 //
-// Keys are the names pflag reports: the long name without dashes, or the
-// single shorthand letter.
+// Keys are long names without the dashes.
 var removedFlagHints = map[string]string{
 	"csv":      "use --output-format csv",
-	"c":        "use --output-format csv",
 	"tsv":      "use --output-format tsv",
-	"t":        "use --output-format tsv",
 	"ltsv":     "use --output-format ltsv",
-	"l":        "use --output-format ltsv",
 	"json":     "use --output-format json",
-	"j":        "use --output-format json",
 	"ndjson":   "use --output-format jsonl",
-	"n":        "use --output-format jsonl",
 	"excel":    "use --output-format excel with --output FILE.xlsx",
-	"e":        "use --output-format excel with --output FILE.xlsx",
 	"markdown": "use --output-format markdown",
-	"m":        "use --output-format markdown",
 	"parquet":  "use --output-format parquet with --output FILE.parquet",
-	"p":        "use --output-format parquet with --output FILE.parquet",
 	"vertical": "use --output-format vertical",
 
 	"json-typed":   "use --output-format json, which keeps SQLite's types",
@@ -60,9 +51,6 @@ var removedFlagHints = map[string]string{
 	"save-tables":   hintSaveDir,
 
 	"sheet": hintSheet,
-	"S":     hintSheet,
-
-	"i": "use --inspect",
 
 	"profile":        hintProfile,
 	"profile-format": hintProfile,
@@ -73,6 +61,22 @@ var removedFlagHints = map[string]string{
 
 	"cache":       hintCache,
 	"cache-clear": hintCache,
+}
+
+// removedShorthandHints is removedFlagHints for the single-letter forms. They
+// are kept apart because pflag reports `--c` and `-c` under the same name, and
+// only `-c` was ever a flag.
+var removedShorthandHints = map[string]string{
+	"c": "use --output-format csv",
+	"t": "use --output-format tsv",
+	"l": "use --output-format ltsv",
+	"j": "use --output-format json",
+	"n": "use --output-format jsonl",
+	"e": "use --output-format excel with --output FILE.xlsx",
+	"m": "use --output-format markdown",
+	"p": "use --output-format parquet with --output FILE.parquet",
+	"S": hintSheet,
+	"i": "use --inspect",
 }
 
 // removedFlagError is pflag's unknown-flag error with one more line naming the
@@ -98,13 +102,13 @@ func withRemovedFlagHint(err error) error {
 		return err
 	}
 	name := notExist.GetSpecifiedName()
-	hint, ok := removedFlagHints[name]
+	hints, spelled := removedFlagHints, "--"+name
+	if notExist.GetSpecifiedShortnames() != "" {
+		hints, spelled = removedShorthandHints, "-"+name
+	}
+	hint, ok := hints[name]
 	if !ok {
 		return err
-	}
-	spelled := "--" + name
-	if notExist.GetSpecifiedShortnames() != "" {
-		spelled = "-" + name
 	}
 	return &removedFlagError{err: err, flag: spelled, hint: hint}
 }
