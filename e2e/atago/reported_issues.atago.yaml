@@ -146,8 +146,8 @@ scenarios:
               - "n\n3\n"
 
   # --- nao1215/sqly#218: large numbers in table output ------------------------
-  # Pinned: an INTEGER column and a SUM of integers print every digit, in every
-  # format. Not pinned: how a REAL prints, which follows SQLite.
+  # Pinned: an INTEGER column and a SUM of integers print every digit in table,
+  # csv, json and markdown. Not pinned: how a REAL prints, which follows SQLite.
   - name: "#218 an INTEGER column prints every digit in the table"
     steps:
       - fixture: &big

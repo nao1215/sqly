@@ -7,12 +7,22 @@ import (
 	"github.com/spf13/pflag"
 )
 
+// Hints shared by several removed spellings.
+const (
+	hintRowMismatch = "use --row-mismatch error|skip|pad"
+	hintSaveInPlace = `use ".save --in-place" in a script: printf 'UPDATE ...;\n.save --in-place\n' | sqly FILE`
+	hintSaveDir     = `use ".save DIR" in a script: printf 'UPDATE ...;\n.save DIR\n' | sqly FILE`
+	hintSheet       = "every sheet is imported, as the table FILE_SHEET"
+	hintProfile     = "write the checks as SQL with --sql"
+	hintCompare     = "write the comparison as SQL with --sql"
+	hintCache       = "run repeated queries in the shell or a --sql-file script, which import once"
+)
+
 // removedFlagHints maps each option v1.0.0 removed or renamed to the line that
 // says what to use instead. The flag stays unknown and the exit code stays a
 // usage error: an old script must still fail, and an alias would keep the old
-// spelling alive. The hint only shortens the trip from the failure to the fix,
-// since the old spellings live on in shell history, scripts, and pages
-// written for earlier versions.
+// spelling alive. The hint tells a user running an old command line what to
+// type now.
 //
 // Keys are the names pflag reports: the long name without dashes, or the
 // single shorthand letter.
@@ -40,29 +50,29 @@ var removedFlagHints = map[string]string{
 
 	"stdin":       "use --stdin-format FORMAT",
 	"stdin-name":  "use --stdin-table NAME",
-	"import-mode": "use --row-mismatch error|skip|pad",
-	"ragged-rows": "use --row-mismatch error|skip|pad",
+	"import-mode": hintRowMismatch,
+	"ragged-rows": hintRowMismatch,
 
-	"save":          `use ".save --in-place" in a script: printf 'UPDATE ...;\n.save --in-place\n' | sqly FILE`,
-	"save-in-place": `use ".save --in-place" in a script: printf 'UPDATE ...;\n.save --in-place\n' | sqly FILE`,
-	"force":         `use ".save --in-place" in a script: printf 'UPDATE ...;\n.save --in-place\n' | sqly FILE`,
-	"save-dir":      `use ".save DIR" in a script: printf 'UPDATE ...;\n.save DIR\n' | sqly FILE`,
-	"save-tables":   `use ".save DIR" in a script: printf 'UPDATE ...;\n.save DIR\n' | sqly FILE`,
+	"save":          hintSaveInPlace,
+	"save-in-place": hintSaveInPlace,
+	"force":         hintSaveInPlace,
+	"save-dir":      hintSaveDir,
+	"save-tables":   hintSaveDir,
 
-	"sheet": "every sheet is imported, as the table FILE_SHEET",
-	"S":     "every sheet is imported, as the table FILE_SHEET",
+	"sheet": hintSheet,
+	"S":     hintSheet,
 
 	"i": "use --inspect",
 
-	"profile":        "write the checks as SQL with --sql",
-	"profile-format": "write the checks as SQL with --sql",
-	"compare":        "write the comparison as SQL with --sql",
-	"compare-key":    "write the comparison as SQL with --sql",
-	"compare-tables": "write the comparison as SQL with --sql",
-	"compare-format": "write the comparison as SQL with --sql",
+	"profile":        hintProfile,
+	"profile-format": hintProfile,
+	"compare":        hintCompare,
+	"compare-key":    hintCompare,
+	"compare-tables": hintCompare,
+	"compare-format": hintCompare,
 
-	"cache":       "run repeated queries in the shell or a --sql-file script, which import once",
-	"cache-clear": "run repeated queries in the shell or a --sql-file script, which import once",
+	"cache":       hintCache,
+	"cache-clear": hintCache,
 }
 
 // removedFlagError is pflag's unknown-flag error with one more line naming the

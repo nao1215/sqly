@@ -144,8 +144,8 @@ func (s *Shell) planRun() (runPlan, error) {
 // test runners and CI wrappers do the same. (An os/exec Cmd with a nil Stdin
 // gets the null device instead, which is the quiet case above.) Those runs must
 // keep working, so the exit code does not change and only stderr does. A pipe
-// whose writer has already closed it empty, as an empty printf piped into sqly and
-// those harnesses leave it, threw nothing away, so it gets no warning either.
+// whose writer already closed it empty, as an empty printf piped into sqly or
+// those harnesses leave it, holds nothing sqly ignored, so it gets no warning.
 func (s *Shell) planWithQuerySource(plan runPlan) (runPlan, error) {
 	if plan.stdinIsDataset || s.stdinNamedAsInput() {
 		return plan, nil
@@ -167,8 +167,8 @@ func (s *Shell) planWithQuerySource(plan runPlan) (runPlan, error) {
 }
 
 // stdinDrainWait bounds how long sqly waits for the writer of an empty pipe to
-// close it. The printf in an empty `printf | sqly` pipeline may still be exiting when sqly
-// starts. The wait is only spent when the writer keeps the pipe open and writes
+// close it. In an empty printf piped into sqly, printf may still be exiting
+// when sqly starts. The wait is only spent when the writer keeps the pipe open and writes
 // nothing; a pipe with bytes in it or already closed answers at once.
 const stdinDrainWait = 50 * time.Millisecond
 

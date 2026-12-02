@@ -62,10 +62,12 @@ func TestReleaseAssetContract(t *testing.T) {
 
 	// The binary at the archive root is named after the project (sqly, or
 	// sqly.exe on Windows) only while nothing overrides it: a builds[].binary
-	// renames it, and wrap_in_directory moves it into a folder.
+	// renames it, and wrap_in_directory or strip_binary_directory change where
+	// it sits in the archive.
 	for _, line := range goreleaser {
+		key := strings.TrimSpace(strings.TrimPrefix(line, "- "))
 		for _, forbidden := range []string{"binary:", "wrap_in_directory:", "strip_binary_directory:"} {
-			if strings.HasPrefix(line, forbidden) {
+			if strings.HasPrefix(key, forbidden) {
 				t.Errorf(".goreleaser.yml sets %q, which moves or renames the binary installers extract: %q", forbidden, line)
 			}
 		}

@@ -79,9 +79,8 @@ func TestOutputGolden(t *testing.T) {
 }
 
 // TestOutputGolden_FileFormats pins excel and parquet by writing the rich
-// result to a file and reading that file back as CSV. The files themselves
-// hold timestamps and compression choices that are not part of the contract;
-// what comes back out of them is.
+// result to a file and reading that file back as CSV. The files themselves are
+// not compared, because they hold timestamps and compression choices.
 func TestOutputGolden_FileFormats(t *testing.T) {
 	dir := t.TempDir()
 	items := filepath.Join(dir, "items.csv")

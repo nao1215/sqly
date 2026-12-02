@@ -172,7 +172,7 @@ warning: standard input was not read; --sql works from the statement on the comm
 +---+
 ```
 
-It is a warning, not a failure, because a pipe whose writer is still open may yet carry data, and finding out would mean reading it, which hangs on a FIFO nobody writes to. The exit code is unchanged either way. A pipe whose writer has already closed it empty, as `printf '' | sqly --sql ...` and test harnesses that pass an empty input leave it, gets no warning; sqly waits up to 50ms for that writer to close.
+sqly warns instead of failing because a pipe whose writer is still open may yet carry data, and finding out would mean reading it, which hangs on a FIFO nobody writes to. The exit code is unchanged either way. A pipe whose writer has already closed it empty, as with `printf '' | sqly --sql ...` or a test harness that passes empty input, gets no warning; sqly waits up to 50ms for that writer to close.
 
 Naming standard input as an input file works without a warning:
 

@@ -238,8 +238,8 @@ func TestRemovedSurface_FlagsRejected(t *testing.T) {
 }
 
 // TestRemovedSurface_UnknownFlagHasNoHint checks that only the flags sqly used
-// to have get the extra line. A flag that never existed has nothing to point
-// at, and a hint there would invent a history.
+// to have get the extra line. A flag that never existed has no replacement to
+// name.
 func TestRemovedSurface_UnknownFlagHasNoHint(t *testing.T) {
 	csv := filepath.Join("testdata", "user.csv")
 	stdout, stderr, code := run(t, "", "--no-such-flag", "--sql", "SELECT 1", csv)
