@@ -2,9 +2,11 @@
 
 ## Unreleased
 
+## [v1.8.1](https://github.com/nao1215/sqly/compare/v1.8.0...v1.8.1) (2026-12-04)
+
 ### Fixed
 
-* The interactive shell sends a line that ends in a backslash, such as a Windows path in `.cd D:\work\` or `.import C:\data\`, on the first Enter and keeps the backslash. Before, the prompt took the backslash as a line continuation, removed it and opened a new line, so the command could not be sent as typed (#1081).
+* In the interactive shell, a dot-command or a finished SQL statement that ends in a backslash, such as `.cd D:\work\`, `.import C:\data\` or `SELECT 1; -- C:\`, is sent on the first Enter with the backslash kept. SQL without its `;` still continues on the next line, and the backslash stays in it. Before, the prompt took the backslash as a line continuation, removed it and opened a new line, so the command could not be sent as typed (#1081).
 
 ### Changed
 
