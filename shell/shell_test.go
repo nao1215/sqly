@@ -1450,6 +1450,55 @@ func TestShellCommunicate_ReusesPromptSessionForMultilineSQL(t *testing.T) {
 	}
 }
 
+// TestShellCommunicate_RunsInputEndingInBackslash covers what the prompt hands
+// over now that a trailing backslash no longer continues the line: the entry
+// keeps its backslash, and the shell runs it as typed. A dot-command gets the
+// path with the backslash in it, and a statement closed by ";" runs even when
+// a comment after it ends in one.
+func TestShellCommunicate_RunsInputEndingInBackslash(t *testing.T) {
+	t.Chdir(t.TempDir())
+	shell, cleanup, err := newShell(t, []string{"sqly"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+
+	fakePrompt := &fakePromptSession{
+		results: []string{
+			`.cd no-such-dir\`,
+			`SELECT 6*7 AS v; -- C:\`,
+			".exit",
+		},
+	}
+	shell.newPrompt = func(prefix string, _ func(prompt.Document) []prompt.Suggestion, _ func(string) []prompt.StyleSpan) (promptSession, error) {
+		fakePrompt.initialPrefix = prefix
+		return fakePrompt, nil
+	}
+
+	backupStdout := config.Stdout
+	backupStderr := config.Stderr
+	defer func() {
+		config.Stdout = backupStdout
+		config.Stderr = backupStderr
+	}()
+	var stdout, stderr bytes.Buffer
+	config.Stdout = &stdout
+	config.Stderr = &stderr
+
+	captureOSStdout(t, func() {
+		if err := shell.communicate(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	if !strings.Contains(stderr.String(), `no-such-dir\`) {
+		t.Errorf(".cd error does not name the path with its backslash: stderr=%q", stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "42") {
+		t.Errorf("statement with a comment ending in a backslash did not run: stdout=%q", stdout.String())
+	}
+}
+
 // TestShellCommunicate_EOFExitsCleanly covers issue #594: Ctrl-D / EOF must end
 // the interactive shell cleanly, like ".exit", without returning an error or
 // leaking raw "EOF" text to the user. Both EOF spellings the prompt library can
@@ -4422,6 +4471,15 @@ func TestSQLInputComplete(t *testing.T) {
 		{"repeated semicolons submit", ";;", true},
 		{"trigger body semicolon continues", "CREATE TRIGGER t AFTER INSERT ON x BEGIN\nSELECT 1;", false},
 		{"trigger closed by END submits", "CREATE TRIGGER t AFTER INSERT ON x BEGIN\nSELECT 1;\nEND;", true},
+		// A trailing backslash does not continue the line (the prompt runs
+		// with WithoutLineContinuation), so this predicate alone decides, and
+		// a backslash is ordinary text to it.
+		{"dot command ending in a backslash submits", `.cd D:\work\`, true},
+		{"import of a Windows directory submits", `.import C:\data\`, true},
+		{"literal holding a backslash submits", `SELECT 'a\';`, true},
+		{"comment ending in a backslash after the terminator submits", `SELECT 1; -- C:\`, true},
+		{"statement ending in a backslash without a terminator continues", `SELECT 1 -- C:\`, false},
+		{"multiline statement whose first line ends in a backslash submits at the semicolon", "SELECT 1 -- C:\\\n;", true},
 	}
 
 	for _, tt := range tests {

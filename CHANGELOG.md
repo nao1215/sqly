@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixed
+
+* The interactive shell sends a line that ends in a backslash, such as a Windows path in `.cd D:\work\` or `.import C:\data\`, on the first Enter and keeps the backslash. Before, the prompt took the backslash as a line continuation, removed it and opened a new line, so the command could not be sent as typed (#1081).
+
+### Changed
+
+* A backslash at the end of a line no longer continues it. A multi-line SQL statement still continues until its `;`, as before.
+* Dependencies: prompt v0.4.0, for `WithoutLineContinuation`.
+
 ## [v1.8.0](https://github.com/nao1215/sqly/compare/v1.7.8...v1.8.0) (2026-12-02)
 
 ### Changed
