@@ -268,6 +268,72 @@ scenarios:
           stdout:
             not_contains: "...>"
 
+  # A backslash at the end of a line is text, not a request to continue it: a
+  # Windows path such as D:\work\ ends in one. The prompt used to take it as a
+  # continuation, open a new line, and drop the backslash, so the command could
+  # not be sent as typed. The colon after the path is in the error only, not in
+  # the echoed line, so matching it proves the command ran with its backslash.
+  - name: a dot-command ending in a backslash runs on the first Enter
+    steps:
+      - fixture: *people
+      - pty:
+          command: sqly people.csv
+          rows: 30
+          cols: 220
+          timeout: 30s
+          session:
+            - expect: '\(table\)\$'
+            - send: ".cd no-such-dir\\\r"
+            - expect: 'no-such-dir\\:' # the error names the path with its backslash
+            - expect: '\(table\)\$'
+            - send: ""
+      - assert:
+          exit_code: 0
+          stdout:
+            not_contains: "...>"
+
+  - name: a statement whose comment ends in a backslash runs on the first Enter
+    steps:
+      - fixture: *people
+      - pty:
+          command: sqly people.csv
+          rows: 30
+          cols: 220
+          timeout: 30s
+          session:
+            - expect: '\(table\)\$'
+            - send: "SELECT 6*7 AS v; -- C:\\\r"
+            - expect: "42" # in the result only; the typed line holds no 42
+            - expect: '\(table\)\$'
+            - send: ""
+      - assert:
+          exit_code: 0
+          stdout:
+            not_contains: "...>"
+
+  # Without a ";" the statement still continues, now because it is unfinished
+  # and not because of the backslash, and the backslash stays on screen.
+  - name: a statement ending in a backslash still continues until its semicolon
+    steps:
+      - fixture: *people
+      - pty:
+          command: sqly people.csv
+          rows: 30
+          cols: 220
+          timeout: 30s
+          session:
+            - expect: '\(table\)\$'
+            - send: "SELECT 6*7 AS v -- C:\\\r"
+            - expect: '\.\.\.>'
+            - expect_screen:
+                contains: 'C:\'
+            - send: ";\r"
+            - expect: "42"
+            - expect: '\(table\)\$'
+            - send: ""
+      - assert:
+          exit_code: 0
+
   - name: EOF at the prompt exits the shell cleanly
     steps:
       - fixture: *people

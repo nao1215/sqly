@@ -86,6 +86,8 @@ sqly:~/data(table)$ CREATE TABLE t (a); INSERT INTO t VALUES (1); SELECT a FROM 
 
 Dot-commands are single-line and run on Enter. To run a query without typing `;`, press Enter on a blank line.
 
+A backslash at the end of a line is part of what you typed and does not continue the line, so `.cd D:\work\` runs as written.
+
 A continuation line opens where the statement is, not at the margin: it keeps
 the indentation of the line it continues and steps in one level for each
 parenthesis that line left open.

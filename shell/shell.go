@@ -297,6 +297,10 @@ func NewShell(
 			prompt.WithMemoryHistory(historySize),
 			prompt.WithTheme(shell.theme.prompt),
 			prompt.WithMultiline(),
+			// A statement continues until its ';', so a trailing backslash
+			// does not need to continue a line. Without this option the
+			// prompt ate the backslash of `.cd D:\work\` and opened a new line.
+			prompt.WithoutLineContinuation(),
 			prompt.WithIsComplete(func(input string) bool {
 				return sqlInputComplete(input, shell.dialect())
 			}),
