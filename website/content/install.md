@@ -1,6 +1,6 @@
 ---
 title: Install
-description: Install sqly with go install, Homebrew, the AUR, aqua, mise, or a prebuilt binary, and verify the release signature.
+description: Install sqly with go install, Homebrew, Scoop, the AUR, aqua, mise, or a prebuilt binary, and verify the release signature.
 weight: 10
 ---
 
@@ -16,6 +16,16 @@ go install github.com/nao1215/sqly@latest
 
 ```shell
 brew install nao1215/tap/sqly
+```
+
+## Scoop (Windows)
+
+```shell
+scoop bucket add nao1215 https://github.com/nao1215/scoop-bucket
+```
+
+```shell
+scoop install sqly
 ```
 
 ## Arch Linux (AUR)
