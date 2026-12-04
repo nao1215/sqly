@@ -69,6 +69,14 @@ go install github.com/nao1215/sqly@latest
 brew install nao1215/tap/sqly
 ```
 
+```shell
+scoop bucket add nao1215 https://github.com/nao1215/scoop-bucket
+```
+
+```shell
+scoop install sqly
+```
+
 The [install page](https://nao1215.github.io/sqly/install/) covers the [AUR package](https://aur.archlinux.org/packages/sqly-bin), aqua, mise, the prebuilt binaries on the [release page](https://github.com/nao1215/sqly/releases), and verifying a release. sqly runs on Windows, macOS, and Linux; building from source needs Go 1.26.11 or later.
 
 ## Recipes
