@@ -22,7 +22,7 @@
 #     the command and its CR as one write keeps them in the same read, so the CR is
 #     not lost. A bare "\n" is not the Return key a raw-mode line editor waits for;
 #     the CR (0x0d) is.
-#   * Quit with EOF (`send: ""`, a single ^D) after the prompt returns, not by
+#   * Quit with EOF (`send: {key: ctrl-d}`, a single ^D) after the prompt returns, not by
 #     typing ".exit" — a one-byte terminal EOF cannot race the completer or the
 #     prompt's read-readiness the way a multi-character command submitted with
 #     Enter can. After a query, wait for a token that appears only in the
@@ -66,7 +66,7 @@ scenarios:
             - send: "SELECT name FROM people WHERE age = 25;\r"
             - expect: "Bob" # Bob is the only 25-year-old; a result token, not echoed text
             - expect: '\(table\)\$' # the prompt returned, editor idle again
-            - send: "" # EOF (^D) quits cleanly
+            - send: {key: ctrl-d} # EOF (^D) quits cleanly
       - assert:
           exit_code: 0
           stdout:
@@ -86,7 +86,7 @@ scenarios:
             - expect: '\(table\)\$'
             - send: ".mode csv\r"
             - expect: '\(csv\)\$' # the mode change is live: the next prompt says csv
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
 
@@ -107,7 +107,7 @@ scenarios:
             - send: "SELECT name FROM people WHERE name ILIKE 'a%';\r"
             - expect: "Alice"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -128,7 +128,7 @@ scenarios:
             - send: ".tables\r"
             - expect: "people" # the imported CSV became the "people" table
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -147,7 +147,7 @@ scenarios:
             - send: ".schema people\r" # .schema requires a table name
             - expect: "city" # a column from the CREATE TABLE DDL, post-execution
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -170,7 +170,7 @@ scenarios:
             - send: "SELECT 'ROWS=' || COUNT(*) AS r FROM people;\r"
             - expect: "ROWS=3"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -192,7 +192,7 @@ scenarios:
             - send: "SELECT name FROM people WHERE city = 'Kyoto';\r"
             - expect: "Carol"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -215,7 +215,7 @@ scenarios:
             - expect: '\(table\)\$' # the shell recovered to a working prompt (it did
               # not exit on the error) — the clean EOF exit below confirms it is
               # still reading input.
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -239,7 +239,7 @@ scenarios:
             - send: "age FROM people WHERE age = 41;\r"
             - expect: "Carol" # the two lines ran as one statement
             - expect: '\(table\)\$' # and the main prompt came back
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -262,7 +262,7 @@ scenarios:
             - send: ".tables\r"
             - expect: "people"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -286,7 +286,7 @@ scenarios:
             - send: ".cd no-such-dir\\\r"
             - expect: 'no-such-dir\\:' # the error names the path with its backslash
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -305,7 +305,7 @@ scenarios:
             - send: "SELECT 6*7 AS v; -- C:\\\r"
             - expect: "42" # in the result only; the typed line holds no 42
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -330,7 +330,7 @@ scenarios:
             - send: ";\r"
             - expect: "42"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
 
@@ -344,7 +344,7 @@ scenarios:
           timeout: 30s
           session:
             - expect: '\(table\)\$'
-            - send: "" # EOF (^D) at an empty prompt exits with status 0
+            - send: {key: ctrl-d} # EOF (^D) at an empty prompt exits with status 0
       - assert:
           exit_code: 0
 
@@ -373,7 +373,7 @@ scenarios:
             - send: "SELECT name FROM people WHERE age = 25;\r"
             - expect: "Bob" # and it still answers over the table it already had
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -397,7 +397,7 @@ scenarios:
             - send: "SELECT name FROM people WHERE age = 30;\r"
             - expect: "Alice"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -423,7 +423,7 @@ scenarios:
             - send: "SELECT name FROM people WHERE age = 25;\r"
             - expect: "Bob"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:
@@ -445,7 +445,7 @@ scenarios:
             - send: "SELECT name /* it's fine */ FROM people WHERE age = 25;\r"
             - expect: "Bob"
             - expect: '\(table\)\$'
-            - send: ""
+            - send: {key: ctrl-d}
       - assert:
           exit_code: 0
           stdout:

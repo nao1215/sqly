@@ -250,6 +250,8 @@ scenarios:
           command: sh -c 'grep -c "syntax error" err.log; grep -c "changes schema" err.log'
           shell: true
       - assert:
+          # The second grep finds nothing, and grep exits 1 when it does.
+          exit_code: 1
           stdout:
             line: 1
             equals: "1"

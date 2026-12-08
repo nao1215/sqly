@@ -457,7 +457,7 @@ scenarios:
           stderr:
             contains: "packed.csv.zst"
 
-  - name: repairing the broken file and importing again works in the same session
+  - name: a piped script stops at an .import with an unreadable file
     env: *hist
     steps:
       - fixture: *alpha
@@ -469,15 +469,15 @@ scenarios:
             v
             9
       - run:
-          # The first .import fails and rolls back. The second names the same
-          # readable files plus a working replacement, and must reach the state
-          # a session that never saw the broken file would.
+          # The first .import fails and rolls back. Piped stdin is a batch, and a
+          # batch stops at the first failed statement, so the second .import and
+          # the query never run and the run exits with the input-error code.
           command: sqly
           stdin: ".import alpha.csv broken.xlsx beta.csv\n.import alpha.csv repaired.csv beta.csv\n.mode csv\nSELECT (SELECT v FROM alpha) || ',' || (SELECT v FROM repaired) || ',' || (SELECT v FROM beta) AS row;\n"
       - assert:
-          # The batch stops at the failing statement, so this is driven through
-          # the interactive-style stdin stream where a failed .import is
-          # reported and the session carries on.
+          exit_code: 3
+          stdout:
+            empty: true
           stderr:
             contains: "no table was created or changed"
 
