@@ -36,9 +36,8 @@ specs (`e2e/atago/`) that exercises the real `sqly` binary. It runs in CI
 (`.github/workflows/e2e_test.yml`).
 
 ```shell
-# Install atago once. CI pins the same version in .github/workflows/e2e_test.yml,
-# and TestContributing_PinsTheAtagoVersionCIInstalls fails when the two drift.
-go install github.com/nao1215/atago@v0.31.0
+# Install atago once. CI installs the latest release too (setup-atago's default).
+go install github.com/nao1215/atago@latest
 
 # Build the binary and run the suite
 make test-e2e
