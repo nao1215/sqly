@@ -29,10 +29,10 @@ make tools
 `make tools` installs exactly the table above. It does not install
 [atago](https://github.com/nao1215/atago), the end-to-end runner, because the
 E2E suite runs the built `sqly` binary rather than linking a library; install it
-separately with the version CONTRIBUTING.md pins, which is the one CI uses:
+separately. CI installs the latest release, so install the latest one too:
 
 ```shell
-$ go install github.com/nao1215/atago@v0.31.0
+$ go install github.com/nao1215/atago@latest
 ```
 
 ### Build & Test

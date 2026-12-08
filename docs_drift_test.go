@@ -1233,46 +1233,38 @@ func TestREADME_E2EClaimsMatchTheWorkflow(t *testing.T) {
 	}
 }
 
-// TestDocs_PinTheAtagoVersionCIInstalls keeps the install command contributors
-// copy from lagging behind the one CI proves works. They drifted by seven
-// releases before this check existed, and a contributor following the docs then
-// ran the suite on a runner older than the specs it was reading.
+// TestDocs_InstallTheLatestAtagoLikeCI keeps the install command contributors
+// copy in step with the atago CI runs. CI installs the latest release with
+// setup-atago (its default), so a version pinned anywhere would drift: the
+// pinned copies once lagged CI by seven releases, and a contributor following
+// the docs then ran the suite on a runner older than the specs it was reading.
 //
-// The version is written in four places — the workflow, two pages, and the
-// message `scripts/run_e2e.sh` prints when atago is missing — so the workflow is
-// treated as the source of truth and every `atago@vX.Y.Z` outside it is compared
-// against that. The runner's message was the one that drifted next: it still
-// named v0.18.0 after CI had moved to v0.20.0, so the contributor who hit the
-// "atago is not installed" path was handed the stale version by the very script
-// that refused to run.
-func TestDocs_PinTheAtagoVersionCIInstalls(t *testing.T) {
+// The install command is written in three places — two pages and the message
+// `scripts/run_e2e.sh` prints when atago is missing — and each must say
+// `atago@latest`. No workflow may pass setup-atago a fixed `version:`.
+func TestDocs_InstallTheLatestAtagoLikeCI(t *testing.T) {
 	t.Parallel()
 
-	workflow := readDoc(t, ".github/workflows/e2e_test.yml")
-	versions := regexp.MustCompile(`version:\s*(v[0-9]+\.[0-9]+\.[0-9]+)`).FindAllStringSubmatch(workflow, -1)
-	if len(versions) == 0 {
-		t.Fatal("no atago version is pinned in .github/workflows/e2e_test.yml; the check below has nothing to compare against")
-	}
-	want := versions[0][1]
-	for _, v := range versions {
-		if v[1] != want {
-			t.Errorf("the E2E workflow installs both %s and %s; the documentation can only name one", want, v[1])
+	pinned := regexp.MustCompile(`(?m)uses:\s*nao1215/setup-atago@\S+[^\n]*\n\s*with:\s*\n(?:\s+[a-z-]+:.*\n)*?\s+version:`)
+	for _, wf := range []string{".github/workflows/e2e_test.yml", ".github/workflows/coverage.yml"} {
+		if pinned.MatchString(readDoc(t, wf)) {
+			t.Errorf("%s pins the atago version; CI follows the latest release, so drop the version input", wf)
 		}
 	}
 
-	installed := regexp.MustCompile(`atago@(v[0-9]+\.[0-9]+\.[0-9]+)`)
-	// README.md may omit the version; the other three must carry it, since they
+	install := regexp.MustCompile(`atago@(\S+?)['` + "`" + `\s]`)
+	// README.md may omit the command; the other three must carry it, since they
 	// are where a contributor is told what to install.
 	optional := map[string]bool{"README.md": true}
 	for _, page := range []string{"CONTRIBUTING.md", "doc/build_and_test.md", "README.md", "scripts/run_e2e.sh"} {
-		found := installed.FindAllStringSubmatch(readDoc(t, page), -1)
+		found := install.FindAllStringSubmatch(readDoc(t, page), -1)
 		for _, m := range found {
-			if m[1] != want {
-				t.Errorf("%s tells contributors to install atago@%s, but CI runs the suite with %s", page, m[1], want)
+			if m[1] != "latest" {
+				t.Errorf("%s tells contributors to install atago@%s, but CI runs the latest release", page, m[1])
 			}
 		}
 		if !optional[page] && len(found) == 0 {
-			t.Errorf("%s no longer shows how to install atago; it is not part of `make tools`, so a contributor has no other way to learn the version", page)
+			t.Errorf("%s no longer shows how to install atago; it is not part of `make tools`, so a contributor has no other way to learn it", page)
 		}
 	}
 }
