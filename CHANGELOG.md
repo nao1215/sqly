@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+* Dependencies: `golang.org/x/net` v0.65.0, which fixes CVE-2026-97047 and CVE-2026-97044 reported by Trivy.
+
 ## [v1.8.1](https://github.com/nao1215/sqly/compare/v1.8.0...v1.8.1) (2026-12-04)
 
 ### Fixed
