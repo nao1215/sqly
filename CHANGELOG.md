@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+* Dependencies: `golang.org/x/net` v0.65.0, the fixed version for CVE-2026-97047 and CVE-2026-97044 that Trivy reports against `go.mod`. The copy of this code inside the Go standard library is fixed by the Go toolchain; release binaries are built with the latest stable Go.
+
 ## [v1.8.1](https://github.com/nao1215/sqly/compare/v1.8.0...v1.8.1) (2026-12-04)
 
 ### Fixed
