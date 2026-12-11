@@ -4,7 +4,7 @@ description: Install sqly with go install, Homebrew, Scoop, the AUR, aqua, mise,
 weight: 10
 ---
 
-Runs on Linux, macOS, and Windows. Building from source needs Go 1.26.11 or later.
+Runs on Linux, macOS, and Windows. Building from source needs Go 1.26.12 or later.
 
 ## go install
 
