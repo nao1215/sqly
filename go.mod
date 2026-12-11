@@ -1,6 +1,6 @@
 module github.com/nao1215/sqly
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/adrg/xdg v0.5.3

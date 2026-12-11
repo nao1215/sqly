@@ -30,7 +30,7 @@ jobs:
           # Pinned to the patch, not the minor. setup-go resolves a bare "1.26"
           # from its own manifest and pins GOTOOLCHAIN to what it installs, so a
           # runner that had an older 1.26 patch would refuse a go.mod asking for
-          # 1.26.11 and the job would fail on a version this repository never chose.
+          # 1.26.12 and the job would fail on a version this repository never chose.
           #
           # The "1" leg is the newest Go. setup-go resolves a bare "1" from its
           # own manifest, which lags a fresh Go release (it was still handing
@@ -40,7 +40,7 @@ jobs:
           # A separate "stable" leg used to run beside it and installed the
           # same Go, so it tested nothing the "1" leg did not.
           - "1"
-          - "1.26.11"
+          - "1.26.12"
       fail-fast: false
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
