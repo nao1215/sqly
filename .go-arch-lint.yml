@@ -8,6 +8,9 @@ workdir: .
 # against workdir; excludeFiles patterns are matched against absolute paths, and
 # a pattern for /work/ there also matched the CI checkout under
 # /home/runner/work/ and left nothing to check.
+# go-arch-lint skips files by a plain prefix match on this path, so "work"
+# would also hide a sibling such as workbench/. scripts/arch_lint_canary.sh
+# fails if a tracked top-level directory other than work/ starts with "work".
 exclude:
   - work
 

@@ -6,6 +6,13 @@
 # .go-arch-lint.yml). Run this from the repository root after the real check.
 set -eu
 
+# The work exclusion in .go-arch-lint.yml is a prefix match, so it would also
+# hide any directory whose name starts with "work".
+if shadowed=$(git ls-files | grep -E '^work[^/]+/' | cut -d/ -f1 | sort -u) && [ -n "$shadowed" ]; then
+	echo "arch-lint canary: the work exclusion also hides these directories: $shadowed" >&2
+	exit 1
+fi
+
 canary=domain/model/zz_arch_lint_canary.go
 want="Component model shouldn't depend on github.com/nao1215/sqly/shell"
 
