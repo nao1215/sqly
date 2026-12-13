@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"syscall"
@@ -95,8 +96,8 @@ func Test_run(t *testing.T) {
 // clean run by stderr alone.
 func TestRunSucceedsQuietly(t *testing.T) {
 	var code int
-	got := getStderrForRunFunc(t, func(args []string) int {
-		code = run(args)
+	got := getStderrForRunFunc(t, func(args []string, stdout, stderr io.Writer) int {
+		code = run(args, stdout, stderr)
 		return code
 	}, []string{"sqly", "--sql", "SELECT 1", "--output-format", "csv", "testdata/user.csv"})
 	if code != shell.ExitOK {
@@ -109,21 +110,21 @@ func TestRunSucceedsQuietly(t *testing.T) {
 
 func Test_runErrPatern(t *testing.T) {
 	t.Run("empty argument is a usage error", func(t *testing.T) {
-		got := run([]string{})
+		got := run([]string{}, io.Discard, io.Discard)
 		if got != shell.ExitUsage {
 			t.Errorf("mismatch got=%d, want=%d", got, shell.ExitUsage)
 		}
 	})
 
 	t.Run("an unknown flag is a usage error", func(t *testing.T) {
-		got := run([]string{"sqly", "--no-such-flag"})
+		got := run([]string{"sqly", "--no-such-flag"}, io.Discard, io.Discard)
 		if got != shell.ExitUsage {
 			t.Errorf("mismatch got=%d, want=%d", got, shell.ExitUsage)
 		}
 	})
 
 	t.Run("a csv file that does not exist is an input error", func(t *testing.T) {
-		got := run([]string{"sqly", "not_exist.csv"})
+		got := run([]string{"sqly", "not_exist.csv"}, io.Discard, io.Discard)
 		if got != shell.ExitInput {
 			t.Errorf("mismatch got=%d, want=%d", got, shell.ExitInput)
 		}
@@ -131,14 +132,14 @@ func Test_runErrPatern(t *testing.T) {
 
 	t.Run("an output destination whose parent is missing is an output error", func(t *testing.T) {
 		dest := filepath.Join(t.TempDir(), "no-such-dir", "out.csv")
-		got := run([]string{"sqly", "--sql", "SELECT 1", "--output", dest, "testdata/actor.csv"})
+		got := run([]string{"sqly", "--sql", "SELECT 1", "--output", dest, "testdata/actor.csv"}, io.Discard, io.Discard)
 		if got != shell.ExitOutput {
 			t.Errorf("mismatch got=%d, want=%d", got, shell.ExitOutput)
 		}
 	})
 
 	t.Run("a failing query is the general failure code", func(t *testing.T) {
-		got := run([]string{"sqly", "--sql", "SELECT * FROM no_such_table", "testdata/actor.csv"})
+		got := run([]string{"sqly", "--sql", "SELECT * FROM no_such_table", "testdata/actor.csv"}, io.Discard, io.Discard)
 		if got != shell.ExitFailure {
 			t.Errorf("mismatch got=%d, want=%d", got, shell.ExitFailure)
 		}
@@ -221,31 +222,23 @@ func TestSignalTrap(t *testing.T) {
 	})
 }
 
-func getStdoutForRunFunc(t *testing.T, f func([]string) int, list []string) []byte {
+// runFunc is the shape of run: a command line and the two writers it prints to.
+type runFunc func(args []string, stdout, stderr io.Writer) int
+
+// getStdoutForRunFunc runs f with stdout going to a buffer and returns what was
+// written there.
+func getStdoutForRunFunc(t *testing.T, f runFunc, list []string) []byte {
 	t.Helper()
-	backupColorStdout := config.Stdout
-	defer func() {
-		config.Stdout = backupColorStdout
-	}()
-
 	var buffer bytes.Buffer
-	config.Stdout = &buffer
-
-	f(list)
+	f(list, &buffer, io.Discard)
 	return buffer.Bytes()
 }
 
-func getStderrForRunFunc(t *testing.T, f func([]string) int, list []string) []byte {
+// getStderrForRunFunc is getStdoutForRunFunc for stderr.
+func getStderrForRunFunc(t *testing.T, f runFunc, list []string) []byte {
 	t.Helper()
-	backupColorStderr := config.Stderr
-	defer func() {
-		config.Stderr = backupColorStderr
-	}()
-
 	var buffer bytes.Buffer
-	config.Stderr = &buffer
-
-	f(list)
+	f(list, io.Discard, &buffer)
 	return buffer.Bytes()
 }
 

@@ -15,9 +15,6 @@ import (
 // `--script-file` is that missing entry point. These tests pin the boundary
 // between the two flags, which is the part that has to stay stable: what each
 // one accepts, what it refuses, and that neither quietly becomes the other.
-//
-// None of them call t.Parallel: runScriptStreams swaps config.Stdout and
-// config.Stderr, which are process-wide.
 
 func TestScriptFile_RunsDotCommandsAndSQL(t *testing.T) {
 	dir := t.TempDir()
@@ -187,7 +184,7 @@ func TestScriptFile_FreesStdinForADataset(t *testing.T) {
 	s.isTTY = func() bool { return false }
 	s.stdin = strings.NewReader("a,b\n1,2\n3,4\n")
 
-	stdout, stderr := captureStreams(t, func() error { return s.Run(t.Context()) })
+	stdout, stderr := captureStreams(t, s, func() error { return s.Run(t.Context()) })
 	if !strings.Contains(stdout, "2") {
 		t.Errorf("the piped dataset was not queried: %q / %q", stdout, stderr)
 	}

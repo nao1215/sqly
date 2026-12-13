@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/nao1215/prompt"
-	"github.com/nao1215/sqly/config"
 )
 
 // TestSplitPathPrefix_QuotedBranches exercises the shapes splitPathPrefix can
@@ -417,8 +416,6 @@ func TestOutputAliasesImportedSource_SkipsStdinAndMatchesFile(t *testing.T) {
 
 // TestRunSQLFileToOutput_ResultSetCount covers the zero-result and multiple-result
 // error branches of the --sql-file --output contract.
-// Serial: the "one result set" subtest swaps the package-level config.Stderr that
-// runSQLFileToOutput writes to, so the subtests must not run concurrently.
 func TestRunSQLFileToOutput_ResultSetCount(t *testing.T) {
 	t.Run("no result set -> error asks for a SELECT", func(t *testing.T) {
 		shell, cleanup, err := newShell(t, []string{"sqly"})
@@ -443,10 +440,8 @@ func TestRunSQLFileToOutput_ResultSetCount(t *testing.T) {
 		out := filepath.Join(t.TempDir(), "out.csv")
 		shell.argument.Output.FilePath = out
 
-		// Status goes to config.Stderr; capture it so it does not leak to the test log.
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
-		config.Stderr = &strings.Builder{}
+		// Status goes to stderr; capture it so it does not leak to the test log.
+		shell.stderr = &strings.Builder{}
 
 		if err := shell.runSQLFileToOutput(context.Background(), mustParse(t, "SELECT 1 AS a;")); err != nil {
 			t.Fatalf("runSQLFileToOutput single-result error: %v", err)

@@ -21,13 +21,22 @@ import (
 	"github.com/nao1215/filesql/dialect"
 )
 
-type sqlite3Repository struct {
+// SQLite3Repository is the session database's SQL access: the in-memory SQLite
+// database every imported table lives in. It satisfies
+// repository.SQLite3Repository, which is what the interactor depends on.
+type SQLite3Repository struct {
 	db *sql.DB
 }
 
-// NewSQLite3Repository return sqlite3Repository
-func NewSQLite3Repository(db config.MemoryDB) repository.SQLite3Repository {
-	return &sqlite3Repository{db: db}
+// The interactor depends on the interface so tests can mock it; this assertion
+// keeps the two in sync.
+var _ repository.SQLite3Repository = (*SQLite3Repository)(nil)
+
+// NewSQLite3Repository returns the repository over the session database db.
+// It returns the concrete type; di passes it to the interactor as
+// repository.SQLite3Repository.
+func NewSQLite3Repository(db config.MemoryDB) *SQLite3Repository {
+	return &SQLite3Repository{db: db}
 }
 
 // inTx runs fn inside a transaction on the session database, delegating the
@@ -38,7 +47,7 @@ func NewSQLite3Repository(db config.MemoryDB) repository.SQLite3Repository {
 // failed. The success path commits and never rolls back afterwards, so a
 // sql.ErrTxDone from a rollback is a real defect rather than the expected
 // no-op it used to be.
-func (r *sqlite3Repository) inTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
+func (r *SQLite3Repository) inTx(ctx context.Context, fn func(tx *sql.Tx) error) error {
 	_, err := infra.WithTransaction(ctx, infra.SQLTxBeginner{DB: r.db}, fn)
 	return err
 }
@@ -52,7 +61,7 @@ func (r *sqlite3Repository) inTx(ctx context.Context, fn func(tx *sql.Tx) error)
 // hidden by the exclusions.
 // Rows are ordered by sqlite_master.rowid, which is assigned in CREATE order, so
 // the result follows the order the source files were imported.
-func (r *sqlite3Repository) TablesName(ctx context.Context) ([]*model.Table, error) {
+func (r *SQLite3Repository) TablesName(ctx context.Context) ([]*model.Table, error) {
 	tables := []*model.Table{}
 	err := r.inTx(ctx, func(tx *sql.Tx) error {
 		rows, err := tx.QueryContext(ctx,
@@ -92,7 +101,7 @@ func (r *sqlite3Repository) TablesName(ctx context.Context) ([]*model.Table, err
 // ("main" or "temp") as the single Header entry, so .tables can disambiguate a
 // main object and a same-named temp object instead of collapsing them. UNION ALL
 // (not UNION) keeps both rows of such a collision.
-func (r *sqlite3Repository) SchemaObjects(ctx context.Context) ([]*model.Table, error) {
+func (r *SQLite3Repository) SchemaObjects(ctx context.Context) ([]*model.Table, error) {
 	const reserved = ` AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '\_filesql\_%' ESCAPE '\' `
 	const query = "SELECT name, 'main' AS schema_name FROM sqlite_master " +
 		"WHERE type IN ('table', 'view')" + reserved +
@@ -125,7 +134,7 @@ func (r *sqlite3Repository) SchemaObjects(ctx context.Context) ([]*model.Table, 
 }
 
 // List get records in the specified table
-func (r *sqlite3Repository) List(ctx context.Context, tableName string) (*model.Table, error) {
+func (r *SQLite3Repository) List(ctx context.Context, tableName string) (*model.Table, error) {
 	ref, err := r.resolveTableRef(ctx, tableName)
 	if err != nil {
 		return nil, err
@@ -148,7 +157,7 @@ func (r *sqlite3Repository) List(ctx context.Context, tableName string) (*model.
 //
 // It reads one row at a time rather than through List, which holds the whole
 // table in memory to hash it once and drop it.
-func (r *sqlite3Repository) Fingerprint(ctx context.Context, tableName string) (string, error) {
+func (r *SQLite3Repository) Fingerprint(ctx context.Context, tableName string) (string, error) {
 	ref, err := r.resolveTableRef(ctx, tableName)
 	if err != nil {
 		return "", err
@@ -225,7 +234,7 @@ func storageClassTag(v any) byte {
 // Header get table header name. The result is re-wrapped with the requested table
 // name rather than the name extractTableName parses from the query, which would
 // truncate a name containing spaces (e.g. "two words" -> "two").
-func (r *sqlite3Repository) Header(ctx context.Context, tableName string) (*model.Table, error) {
+func (r *SQLite3Repository) Header(ctx context.Context, tableName string) (*model.Table, error) {
 	ref, err := r.resolveTableRef(ctx, tableName)
 	if err != nil {
 		return nil, err
@@ -243,7 +252,7 @@ func (r *sqlite3Repository) Header(ctx context.Context, tableName string) (*mode
 // exists, the name is quoted whole (so `.dump "main.x"` reaches a table created as
 // `CREATE TABLE "main.x"`); otherwise a "main."/"temp."-prefixed name keeps its
 // schema-qualified quoting (so `.dump main.user` resolves the imported user table).
-func (r *sqlite3Repository) resolveTableRef(ctx context.Context, tableName string) (string, error) {
+func (r *SQLite3Repository) resolveTableRef(ctx context.Context, tableName string) (string, error) {
 	exists, err := r.objectExists(ctx, tableName)
 	if err != nil {
 		return "", err
@@ -256,7 +265,7 @@ func (r *sqlite3Repository) resolveTableRef(ctx context.Context, tableName strin
 
 // objectExists reports whether a table or view whose name is exactly name exists
 // in either the temp or main schema.
-func (r *sqlite3Repository) objectExists(ctx context.Context, name string) (bool, error) {
+func (r *SQLite3Repository) objectExists(ctx context.Context, name string) (bool, error) {
 	const query = "SELECT 1 FROM sqlite_temp_master WHERE name = ? AND type IN ('table', 'view') " +
 		"UNION ALL SELECT 1 FROM sqlite_master WHERE name = ? AND type IN ('table', 'view') LIMIT 1"
 
@@ -280,7 +289,7 @@ func (r *sqlite3Repository) objectExists(ctx context.Context, name string) (bool
 }
 
 // Query execute "SELECT" or "EXPLAIN" query
-func (r *sqlite3Repository) Query(ctx context.Context, query string) (*model.Table, error) {
+func (r *SQLite3Repository) Query(ctx context.Context, query string) (*model.Table, error) {
 	var header []string
 	// Each row is kept as the driver's native cells. model.Cell derives the
 	// display string from that same value, so the strings the table and CSV
@@ -331,7 +340,7 @@ func (r *sqlite3Repository) Query(ctx context.Context, query string) (*model.Tab
 // column names, then each row, whose cell slice is reused for the next. It
 // returns repository.ErrNoRows, as Query does, for a statement that produced no
 // result columns, before sink is called at all.
-func (r *sqlite3Repository) QueryEach(ctx context.Context, query string, sink model.RowSink) error {
+func (r *SQLite3Repository) QueryEach(ctx context.Context, query string, sink model.RowSink) error {
 	return r.inTx(ctx, func(tx *sql.Tx) error {
 		rows, err := tx.QueryContext(ctx, query)
 		if err != nil {
@@ -453,7 +462,7 @@ var identifierQuotes = map[byte]byte{'`': '`', '"': '"', '[': ']'}
 // such a statement with a result that carries no underlying result, and reading a
 // row count off that crashes rather than returning an error. Callers reach here
 // with one when a dialect translation removes the only thing the statement held.
-func (r *sqlite3Repository) Exec(ctx context.Context, statement string) (int64, error) {
+func (r *SQLite3Repository) Exec(ctx context.Context, statement string) (int64, error) {
 	if sqltext.StripNoise(statement, dialect.SQLite) == "" {
 		return 0, nil
 	}

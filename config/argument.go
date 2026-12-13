@@ -3,24 +3,18 @@ package config
 
 import (
 	"fmt"
+	"io"
 	"runtime/debug"
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/mattn/go-colorable"
 	"github.com/nao1215/filesql/dialect"
 	"github.com/nao1215/sqly/domain/model"
 	"github.com/spf13/pflag"
 )
 
-var (
-	// Version is sqly command version. Version value is assigned by LDFLAGS.
-	Version string
-	// Stdout is new instance of Writer which handles escape sequence for stdout.
-	Stdout = colorable.NewColorableStdout()
-	// Stderr is new instance of Writer which handles escape sequence for stderr.
-	Stderr = colorable.NewColorableStderr()
-)
+// Version is sqly command version. Version value is assigned by LDFLAGS.
+var Version string
 
 // DefaultInspectSample is the number of sample rows --inspect includes per
 // table unless --inspect-sample overrides it.
@@ -115,8 +109,8 @@ type Arg struct {
 	// SQLite). It sets the initial dialect for the session; the .dialect shell
 	// command can change it at runtime.
 	Dialect dialect.Dialect
-	// Version print version message
-	Version func()
+	// Version prints the version message to w.
+	Version func(w io.Writer)
 }
 
 // NewArg return *Arg that is assigned the result of parsing os.Args.
@@ -579,9 +573,9 @@ func optionEntry(label, description string, width int) string {
 	return b.String()
 }
 
-// version print version message.
-func version() {
-	fmt.Fprintf(Stdout, "sqly %s\n", GetVersion())
+// version prints the version message to w.
+func version(w io.Writer) {
+	fmt.Fprintf(w, "sqly %s\n", GetVersion())
 }
 
 // GetVersion return sqly command version.

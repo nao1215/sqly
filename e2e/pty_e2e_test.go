@@ -837,3 +837,47 @@ func TestInteractivePTY_MultilineResultKeepsItsLastLine(t *testing.T) {
 		t.Fatalf("interactive shell: exit code = %d, want 0", code)
 	}
 }
+
+// TestInteractivePTY_ResultLinesEndInCRLF covers the line endings the
+// interactive shell writes. The prompt keeps the terminal in raw mode, which
+// turns off the terminal's own LF-to-CRLF mapping, so the shell has to write
+// "\r\n" itself; a lone "\n" leaves the next row starting where the last one
+// ended and the table staircases down the screen.
+func TestInteractivePTY_ResultLinesEndInCRLF(t *testing.T) {
+	s := startPTYSession(t, filepath.Join("testdata", "user.csv"))
+	t.Cleanup(s.close)
+	s.waitReady(startupTimeout)
+
+	s.submitLine("SELECT 'id=' || identifier AS r FROM user ORDER BY identifier LIMIT 2;")
+	s.waitFor("id=2", ioTimeout)
+
+	raw := s.rawOutput()
+	start := strings.Index(raw, "+-")
+	end := strings.LastIndex(raw, "id=2")
+	if start < 0 || end < start {
+		t.Fatalf("interactive shell: no result table in the output:\n%q", raw)
+	}
+	table := raw[start:end]
+	if !strings.Contains(table, "\r\n") {
+		t.Errorf("interactive shell: the result rows are not separated by CRLF: %q", table)
+	}
+	for i := 0; i < len(table); i++ {
+		if table[i] == '\n' && (i == 0 || table[i-1] != '\r') {
+			t.Fatalf("interactive shell: a result line ends in a lone LF at byte %d: %q", i, table)
+		}
+	}
+
+	// Status lines go to stderr, which shares the terminal and the raw mode.
+	time.Sleep(300 * time.Millisecond)
+	s.submitLine(".mode csv")
+	s.waitFor("Change output mode from table to csv", ioTimeout)
+	if !strings.Contains(s.rawOutput(), "Change output mode from table to csv\r\n") {
+		t.Errorf("interactive shell: the stderr banner does not end in CRLF: %q", s.rawOutput())
+	}
+
+	time.Sleep(300 * time.Millisecond)
+	s.sendEOF()
+	if code := s.waitExit(exitTimeout); code != 0 {
+		t.Fatalf("interactive shell: exit code = %d, want 0", code)
+	}
+}

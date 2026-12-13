@@ -6,14 +6,20 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // runBatchShell builds a shell from args and feeds it batch input on stdin (no
 // TTY), returning the run error. It drives the import path and any helper
 // commands the same way `printf ... | sqly ARGS` does.
 func runBatchShell(t *testing.T, args []string, stdin string) error {
+	t.Helper()
+	_, err := runBatchShellStderr(t, args, stdin)
+	return err
+}
+
+// runBatchShellStderr is runBatchShell that also returns what the run wrote to
+// stderr.
+func runBatchShellStderr(t *testing.T, args []string, stdin string) (string, error) {
 	t.Helper()
 	shell, cleanup, err := newShell(t, args)
 	if err != nil {
@@ -22,11 +28,10 @@ func runBatchShell(t *testing.T, args []string, stdin string) error {
 	defer cleanup()
 	shell.stdin = strings.NewReader(stdin)
 	shell.isTTY = func() bool { return false }
-	var runErr error
-	_ = captureStdout(t, func() {
-		runErr = shell.Run(context.Background())
-	})
-	return runErr
+	var stderr strings.Builder
+	shell.stderr = &stderr
+	runErr := shell.Run(context.Background())
+	return stderr.String(), runErr
 }
 
 // TestImportCollisionRegressions covers the v0.19.0 directory-import collision
@@ -80,16 +85,11 @@ func TestImportCollisionRegressions(t *testing.T) {
 		original := writeCSV(t, first, "user.csv", csv)
 		replacement := writeCSV(t, second, "user.csv", "id,name\n2,b\n")
 
-		backup := config.Stderr
-		var stderr strings.Builder
-		config.Stderr = &stderr
-		defer func() { config.Stderr = backup }()
-
 		script := ".import " + replacement + "\n"
-		if err := runBatchShell(t, []string{"sqly", original}, script); err != nil {
+		got, err := runBatchShellStderr(t, []string{"sqly", original}, script)
+		if err != nil {
 			t.Fatalf(".import over an existing table failed: %v", err)
 		}
-		got := stderr.String()
 		for _, want := range []string{`table "user" now reads`, replacement, original, "is gone"} {
 			if !strings.Contains(got, want) {
 				t.Errorf("stderr does not mention %q, got %q", want, got)
@@ -102,16 +102,12 @@ func TestImportCollisionRegressions(t *testing.T) {
 		dir := t.TempDir()
 		src := writeCSV(t, dir, "user.csv", csv)
 
-		backup := config.Stderr
-		var stderr strings.Builder
-		config.Stderr = &stderr
-		defer func() { config.Stderr = backup }()
-
-		if err := runBatchShell(t, []string{"sqly", src}, ".import "+src+"\n"); err != nil {
+		stderr, err := runBatchShellStderr(t, []string{"sqly", src}, ".import "+src+"\n")
+		if err != nil {
 			t.Fatalf(".import of the same file failed: %v", err)
 		}
-		if strings.Contains(stderr.String(), "now reads") {
-			t.Errorf("a reload was reported as a replacement: %q", stderr.String())
+		if strings.Contains(stderr, "now reads") {
+			t.Errorf("a reload was reported as a replacement: %q", stderr)
 		}
 	})
 

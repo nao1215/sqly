@@ -7,8 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nao1215/sqly/config"
-
 	"github.com/nao1215/filesql/dialect"
 )
 
@@ -43,11 +41,9 @@ func TestRunBatchReaderLineByLine(t *testing.T) {
 			t.Fatalf("newShell: %v", err)
 		}
 		defer cleanup()
-		backout, backerr := config.Stdout, config.Stderr
 		var stderr bytes.Buffer
-		config.Stdout = &bytes.Buffer{}
-		config.Stderr = &stderr
-		defer func() { config.Stdout, config.Stderr = backout, backerr }()
+		shell.stdout = &bytes.Buffer{}
+		shell.stderr = &stderr
 
 		// The ".mode csv" is inside the /* ... */ block, so it is a comment, not a
 		// command; only the trailing SELECT runs.
@@ -68,11 +64,9 @@ func TestRunBatchReaderLineByLine(t *testing.T) {
 			}
 			defer cleanup()
 
-			backout, backerr := config.Stdout, config.Stderr
 			var stderr bytes.Buffer
-			config.Stdout = &bytes.Buffer{}
-			config.Stderr = &stderr
-			defer func() { config.Stdout, config.Stderr = backout, backerr }()
+			shell.stdout = &bytes.Buffer{}
+			shell.stderr = &stderr
 
 			ranAny, runErr := shell.runParsedScript(t, tc.input)
 			if runErr != nil {

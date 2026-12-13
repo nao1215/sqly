@@ -3,24 +3,19 @@ package shell
 import (
 	"bytes"
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/nao1215/sqly/config"
 )
 
-// captureLsStdout runs f with config.Stdout redirected to a buffer and returns
-// what it wrote. Kept local to the cd/ls tests so it does not collide with other
-// capture helpers in the package.
-func captureLsStdout(t *testing.T, f func() error) (string, error) {
+// captureLsStdout runs f on a shell whose stdout is a buffer and returns what
+// it wrote.
+func captureLsStdout(t *testing.T, f func(s *Shell) error) (string, error) {
 	t.Helper()
-	old := config.Stdout
 	buf := bytes.NewBuffer(nil)
-	config.Stdout = buf
-	t.Cleanup(func() { config.Stdout = old })
-	err := f()
+	err := f(&Shell{stdout: buf})
 	return buf.String(), err
 }
 
@@ -39,8 +34,8 @@ func TestCommandList_lsCommandCoverage(t *testing.T) {
 
 	t.Run("reports a missing path as no such file or directory", func(t *testing.T) {
 		missing := filepath.Join(t.TempDir(), "nope")
-		_, err := captureLsStdout(t, func() error {
-			return c.lsCommand(context.Background(), nil, []string{missing})
+		_, err := captureLsStdout(t, func(s *Shell) error {
+			return c.lsCommand(context.Background(), s, []string{missing})
 		})
 		if err == nil || !strings.Contains(err.Error(), "no such file or directory") {
 			t.Fatalf("want no such file or directory error, got %v", err)
@@ -53,8 +48,8 @@ func TestCommandList_lsCommandCoverage(t *testing.T) {
 		if err := os.WriteFile(file, []byte("a\n"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		out, err := captureLsStdout(t, func() error {
-			return c.lsCommand(context.Background(), nil, []string{file})
+		out, err := captureLsStdout(t, func(s *Shell) error {
+			return c.lsCommand(context.Background(), s, []string{file})
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -72,8 +67,8 @@ func TestCommandList_lsCommandCoverage(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, "a.csv"), []byte("x\n"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		out, err := captureLsStdout(t, func() error {
-			return c.lsCommand(context.Background(), nil, []string{dir})
+		out, err := captureLsStdout(t, func(s *Shell) error {
+			return c.lsCommand(context.Background(), s, []string{dir})
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -91,8 +86,8 @@ func TestCommandList_lsCommandCoverage(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Chdir(dir)
-		out, err := captureLsStdout(t, func() error {
-			return c.lsCommand(context.Background(), nil, []string{})
+		out, err := captureLsStdout(t, func(s *Shell) error {
+			return c.lsCommand(context.Background(), s, []string{})
 		})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -109,7 +104,7 @@ func TestCommandList_cdCommandCoverage(t *testing.T) {
 	c := CommandList{}
 
 	t.Run("rejects more than one argument", func(t *testing.T) {
-		s := &Shell{state: &state{}}
+		s := &Shell{state: &state{}, stdout: io.Discard, stderr: io.Discard}
 		err := c.cdCommand(context.Background(), s, []string{"a", "b"})
 		// A dot-command written wrong is a usage error, so it names the command
 		// and its usage rather than saying only "too many arguments".
@@ -122,7 +117,7 @@ func TestCommandList_cdCommandCoverage(t *testing.T) {
 		start := t.TempDir()
 		t.Chdir(start)
 		dest := t.TempDir()
-		s := &Shell{state: &state{}}
+		s := &Shell{state: &state{}, stdout: io.Discard, stderr: io.Discard}
 		if err := c.cdCommand(context.Background(), s, []string{dest}); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -141,7 +136,7 @@ func TestCommandList_cdCommandCoverage(t *testing.T) {
 
 	t.Run("returns an error for a directory that does not exist", func(t *testing.T) {
 		t.Chdir(t.TempDir())
-		s := &Shell{state: &state{}}
+		s := &Shell{state: &state{}, stdout: io.Discard, stderr: io.Discard}
 		missing := filepath.Join(t.TempDir(), "absent")
 		if err := c.cdCommand(context.Background(), s, []string{missing}); err == nil {
 			t.Fatal("want error for missing directory, got nil")
@@ -154,7 +149,7 @@ func TestCommandList_cdCommandCoverage(t *testing.T) {
 		if err != nil || home == "" {
 			t.Skip("home directory is not resolvable in this environment")
 		}
-		s := &Shell{state: &state{}}
+		s := &Shell{state: &state{}, stdout: io.Discard, stderr: io.Discard}
 		if err := c.cdCommand(context.Background(), s, []string{}); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

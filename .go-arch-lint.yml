@@ -88,7 +88,6 @@ deps:
       - color
       - filesql
       - pflag
-      - go-colorable
       - xdg
       - env
       - sqlite
@@ -106,13 +105,15 @@ deps:
       - runewidth
       - tablewriter
   cmd:
+    # main creates the colorable writers and passes them down.
+    canUse:
+      - go-colorable
     mayDependOn:
       - shell
       - di
   shell:
     canUse:
       - filesql
-      - go-colorable
       - prompt
       - sys
       - tablewriter

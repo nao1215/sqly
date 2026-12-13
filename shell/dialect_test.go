@@ -20,8 +20,8 @@ func TestDialectCommand(t *testing.T) {
 		s := newBoundaryTestShell(t, Usecases{query: query})
 
 		var out string
-		stdout := captureStdout(t, func() {
-			out = captureStderr(t, func() {
+		stdout := captureStdout(t, s, func() {
+			out = captureStderr(t, s, func() {
 				if err := NewCommands().dialectCommand(context.Background(), s, nil); err != nil {
 					t.Fatalf("unexpected error: %v", err)
 				}
@@ -46,8 +46,8 @@ func TestDialectCommand(t *testing.T) {
 		s := newBoundaryTestShell(t, Usecases{query: query})
 
 		var out string
-		stdout := captureStdout(t, func() {
-			out = captureStderr(t, func() {
+		stdout := captureStdout(t, s, func() {
+			out = captureStderr(t, s, func() {
 				if err := NewCommands().dialectCommand(context.Background(), s, []string{"postgres"}); err != nil {
 					t.Fatalf("unexpected error: %v", err)
 				}

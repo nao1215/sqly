@@ -3,13 +3,13 @@ package shell
 import (
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 )
 
@@ -73,10 +73,8 @@ func runScriptStreams(t *testing.T, script string, inputs ...string) (stdout, st
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader(script)
 
-	backupOut, backupErr := config.Stdout, config.Stderr
 	var out, errOut strings.Builder
-	config.Stdout, config.Stderr = &out, &errOut
-	defer func() { config.Stdout, config.Stderr = backupOut, backupErr }()
+	shell.stdout, shell.stderr = &out, &errOut
 
 	err = shell.Run(context.Background())
 	return out.String(), errOut.String(), err
@@ -204,7 +202,7 @@ func TestSaveCommandReadOnlySessionLeavesSourceUntouched(t *testing.T) {
 			t.Fatal(err)
 		}
 		// A read-only query must not mark the session as changed.
-		if _, err := getExecStdOutput(t, shell.exec, "SELECT * FROM "+strings.TrimSuffix(name, ".csv")); err != nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, "SELECT * FROM "+strings.TrimSuffix(name, ".csv")); err != nil {
 			cleanup()
 			t.Fatal(err)
 		}
@@ -215,9 +213,7 @@ func TestSaveCommandReadOnlySessionLeavesSourceUntouched(t *testing.T) {
 		shell, cleanup, src := setup(t, "readonly.csv")
 		defer cleanup()
 
-		backup := config.Stderr
-		config.Stderr = &strings.Builder{}
-		defer func() { config.Stderr = backup }()
+		shell.stderr = &strings.Builder{}
 
 		if err := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg}); err != nil {
 			t.Fatalf(".save --in-place returned error: %v", err)
@@ -233,9 +229,7 @@ func TestSaveCommandReadOnlySessionLeavesSourceUntouched(t *testing.T) {
 		defer cleanup()
 		outDir := filepath.Join(filepath.Dir(src), "out")
 
-		backup := config.Stderr
-		config.Stderr = &strings.Builder{}
-		defer func() { config.Stderr = backup }()
+		shell.stderr = &strings.Builder{}
 
 		if err := shell.commands.saveCommand(context.Background(), shell, []string{outDir}); err != nil {
 			t.Fatalf(".save DIR returned error: %v", err)
@@ -299,13 +293,11 @@ func TestSaveCommandPersistsAfterDataChange(t *testing.T) {
 	if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := getExecStdOutput(t, shell.exec, "UPDATE changed SET identifier=2 WHERE user_name='alice'"); err != nil {
+	if _, err := getExecStdOutput(t, shell, shell.exec, "UPDATE changed SET identifier=2 WHERE user_name='alice'"); err != nil {
 		t.Fatal(err)
 	}
 
-	backup := config.Stderr
-	config.Stderr = &strings.Builder{}
-	defer func() { config.Stderr = backup }()
+	shell.stderr = &strings.Builder{}
 
 	if err := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg}); err != nil {
 		t.Fatalf(".save --in-place after a change returned error: %v", err)
@@ -384,9 +376,7 @@ func TestSaveCommandSkipsWhenNoImportedTableChanged(t *testing.T) {
 			shell, cleanup, src := setup(t, tc.file, tc.stmts...)
 			defer cleanup()
 
-			backup := config.Stderr
-			config.Stderr = &strings.Builder{}
-			defer func() { config.Stderr = backup }()
+			shell.stderr = &strings.Builder{}
 
 			if err := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg}); err != nil {
 				t.Fatalf(".save --in-place returned error: %v", err)
@@ -402,9 +392,7 @@ func TestSaveCommandSkipsWhenNoImportedTableChanged(t *testing.T) {
 			defer cleanup()
 			outDir := filepath.Join(filepath.Dir(src), "out")
 
-			backup := config.Stderr
-			config.Stderr = &strings.Builder{}
-			defer func() { config.Stderr = backup }()
+			shell.stderr = &strings.Builder{}
 
 			if err := shell.commands.saveCommand(context.Background(), shell, []string{outDir}); err != nil {
 				t.Fatalf(".save DIR returned error: %v", err)
@@ -441,9 +429,7 @@ func TestSaveCommandSkipsUnwritableImportWhenUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	backup := config.Stderr
-	config.Stderr = &strings.Builder{}
-	defer func() { config.Stderr = backup }()
+	shell.stderr = &strings.Builder{}
 
 	if err := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg}); err != nil {
 		t.Fatalf(".save --in-place reported an error for an unchanged JSONL import: %v", err)
@@ -713,8 +699,8 @@ func TestCommitStagedFile(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if _, err := (&Shell{}).commitStagedFile(staging, dest, nil); err != nil {
-			t.Fatalf("(&Shell{}).commitStagedFile() error = %v", err)
+		if _, err := (&Shell{stdout: io.Discard, stderr: io.Discard}).commitStagedFile(staging, dest, nil); err != nil {
+			t.Fatalf("(&Shell{stdout: io.Discard, stderr: io.Discard}).commitStagedFile() error = %v", err)
 		}
 		got, err := os.ReadFile(dest) //nolint:gosec // Test path from t.TempDir()
 		if err != nil {
@@ -735,8 +721,8 @@ func TestCommitStagedFile(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if _, err := (&Shell{}).commitStagedFile(staging, dest, nil); err != nil {
-			t.Fatalf("(&Shell{}).commitStagedFile() error = %v", err)
+		if _, err := (&Shell{stdout: io.Discard, stderr: io.Discard}).commitStagedFile(staging, dest, nil); err != nil {
+			t.Fatalf("(&Shell{stdout: io.Discard, stderr: io.Discard}).commitStagedFile() error = %v", err)
 		}
 		got, err := os.ReadFile(dest) //nolint:gosec // Test path from t.TempDir()
 		if err != nil {
@@ -751,8 +737,8 @@ func TestCommitStagedFile(t *testing.T) {
 		t.Parallel()
 
 		dir := t.TempDir()
-		if _, err := (&Shell{}).commitStagedFile(filepath.Join(dir, "missing"), filepath.Join(dir, "dest"), nil); err == nil {
-			t.Error("(&Shell{}).commitStagedFile() succeeded with no staged file, want an error")
+		if _, err := (&Shell{stdout: io.Discard, stderr: io.Discard}).commitStagedFile(filepath.Join(dir, "missing"), filepath.Join(dir, "dest"), nil); err == nil {
+			t.Error("(&Shell{stdout: io.Discard, stderr: io.Discard}).commitStagedFile() succeeded with no staged file, want an error")
 		}
 	})
 
@@ -844,7 +830,7 @@ func TestRollbackCommitted(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_ = (&Shell{}).rollbackCommitted([]stagedWrite{
+	_ = (&Shell{stdout: io.Discard, stderr: io.Discard}).rollbackCommitted([]stagedWrite{
 		{target: writeTarget{dest: replaced}, backup: backup},
 		{target: writeTarget{dest: created}},
 	})
@@ -874,22 +860,21 @@ func runWithArgs(t *testing.T, args ...string) (stdout, stderr string, err error
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader("")
 
-	stdout, stderr = captureStreams(t, func() error {
+	stdout, stderr = captureStreams(t, shell, func() error {
 		err = shell.Run(context.Background())
 		return err
 	})
 	return stdout, stderr, err
 }
 
-// captureStreams redirects config.Stdout and config.Stderr for the duration of
-// fn and returns what was written to each. They are process-wide, so a test
-// using it cannot run in parallel.
-func captureStreams(t *testing.T, fn func() error) (stdout, stderr string) {
+// captureStreams points s.stdout and s.stderr at buffers for the duration of fn
+// and returns what was written to each.
+func captureStreams(t *testing.T, s *Shell, fn func() error) (stdout, stderr string) {
 	t.Helper()
-	backupOut, backupErr := config.Stdout, config.Stderr
-	var out, errOut strings.Builder
-	config.Stdout, config.Stderr = &out, &errOut
-	defer func() { config.Stdout, config.Stderr = backupOut, backupErr }()
+	out, restoreOut := swapStdout(s)
+	defer restoreOut()
+	errOut, restoreErr := swapStderr(s)
+	defer restoreErr()
 	_ = fn()
 	return out.String(), errOut.String()
 }
@@ -921,7 +906,7 @@ func TestSaveWriteFailureClassifiesAsAnOutputFailure(t *testing.T) {
 		if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := getExecStdOutput(t, shell.exec, "UPDATE changed SET identifier=2 WHERE user_name='alice'"); err != nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, "UPDATE changed SET identifier=2 WHERE user_name='alice'"); err != nil {
 			t.Fatal(err)
 		}
 		return shell, cleanup
@@ -937,9 +922,7 @@ func TestSaveWriteFailureClassifiesAsAnOutputFailure(t *testing.T) {
 		}
 		t.Cleanup(func() { _ = os.Chmod(readOnly, 0o700) }) //nolint:gosec // a directory needs its execute bit to be removable
 
-		backup := config.Stderr
-		config.Stderr = &strings.Builder{}
-		defer func() { config.Stderr = backup }()
+		shell.stderr = &strings.Builder{}
 
 		err := shell.commands.saveCommand(context.Background(), shell, []string{readOnly})
 		if err == nil {
@@ -964,7 +947,7 @@ func TestSaveWriteFailureClassifiesAsAnOutputFailure(t *testing.T) {
 		if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := getExecStdOutput(t, shell.exec, "UPDATE locked SET identifier=2 WHERE user_name='alice'"); err != nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, "UPDATE locked SET identifier=2 WHERE user_name='alice'"); err != nil {
 			t.Fatal(err)
 		}
 		// The staging file is written next to the source, so a directory that
@@ -974,9 +957,7 @@ func TestSaveWriteFailureClassifiesAsAnOutputFailure(t *testing.T) {
 		}
 		t.Cleanup(func() { _ = os.Chmod(dir, 0o700) }) //nolint:gosec // a directory needs its execute bit to be removable
 
-		backup := config.Stderr
-		config.Stderr = &strings.Builder{}
-		defer func() { config.Stderr = backup }()
+		shell.stderr = &strings.Builder{}
 
 		saveErr := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg})
 		if saveErr == nil {

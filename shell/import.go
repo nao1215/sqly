@@ -12,7 +12,6 @@ import (
 	"strings"
 
 	"github.com/nao1215/filesql"
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 )
 
@@ -409,7 +408,7 @@ func (s *Shell) warnTableSourceReplaced(name, source string) {
 	if !ok || previous == source {
 		return
 	}
-	fmt.Fprintf(config.Stderr,
+	fmt.Fprintf(s.stderr,
 		"warning: table %q now reads %s; it was %s, and any change made to it in this session is gone\n",
 		name, source, previous)
 }
@@ -562,7 +561,7 @@ func (s *Shell) tableDiffersFrom(ctx context.Context, baselines map[string]strin
 // This keeps stdout reserved for query results and the --inspect JSON report,
 // so machine-readable output is never mixed with import banners.
 func (s *Shell) importStatusWriter() io.Writer {
-	return config.Stderr
+	return s.stderr
 }
 
 // tableNameSet creates a set of table names from a slice for O(1) lookup.

@@ -7,7 +7,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/sqltext"
 
 	"github.com/nao1215/filesql/dialect"
@@ -69,7 +68,7 @@ func (s *Shell) runScriptElements(ctx context.Context, elements []scriptElement)
 			if element.endLine > element.startLine {
 				loc = fmt.Sprintf("lines %d-%d", element.startLine, element.endLine)
 			}
-			fmt.Fprintf(config.Stderr, "batch statement %d failed at %s: %q: %v\n",
+			fmt.Fprintf(s.stderr, "batch statement %d failed at %s: %q: %v\n",
 				i+1, loc, previewStatement(element.text), runErr)
 			failErr = &batchStopError{Err: runErr}
 			break

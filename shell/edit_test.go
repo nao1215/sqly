@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"github.com/nao1215/prompt"
-	"github.com/nao1215/sqly/config"
 )
 
 // TestIsEditRequest covers which lines the interactive loop takes for itself.
@@ -302,7 +301,6 @@ func TestLastStatementIsWhatEditOpens(t *testing.T) {
 // its keystrokes to sqly. The session is given up for the editor and a new one
 // is taken after.
 func TestCommunicateEditClosesAndReopensThePromptSession(t *testing.T) {
-	// Serial: replaces config.Stdout, which is a package-level writer.
 	s, cleanup, err := newShell(t, []string{"sqly"})
 	if err != nil {
 		t.Fatal(err)
@@ -337,10 +335,8 @@ func TestCommunicateEditClosesAndReopensThePromptSession(t *testing.T) {
 		return os.WriteFile(path, []byte("SELECT 'EDITED' AS e;\n"), 0o600)
 	}
 
-	backupStdout := config.Stdout
-	defer func() { config.Stdout = backupStdout }()
 	var stdout bytes.Buffer
-	config.Stdout = &stdout
+	s.stdout = &stdout
 
 	if err := s.communicate(context.Background()); err != nil {
 		t.Fatalf("communicate: %v", err)
@@ -368,7 +364,6 @@ func TestCommunicateEditClosesAndReopensThePromptSession(t *testing.T) {
 // session that has no editor to open. It is a command that failed, not a
 // session that ends: the prompt comes back and the next statement runs.
 func TestCommunicateEditWithoutAnEditorKeepsTheSessionAlive(t *testing.T) {
-	// Serial: replaces config.Stdout and config.Stderr, which are package-level.
 	s, cleanup, err := newShell(t, []string{"sqly"})
 	if err != nil {
 		t.Fatal(err)
@@ -388,10 +383,8 @@ func TestCommunicateEditWithoutAnEditorKeepsTheSessionAlive(t *testing.T) {
 	s.isTTY = func() bool { return true }
 	s.getenv = func(string) string { return "" } // neither VISUAL nor EDITOR
 
-	backupStdout, backupStderr := config.Stdout, config.Stderr
-	defer func() { config.Stdout, config.Stderr = backupStdout, backupStderr }()
 	var stdout, stderr bytes.Buffer
-	config.Stdout, config.Stderr = &stdout, &stderr
+	s.stdout, s.stderr = &stdout, &stderr
 
 	if err := s.communicate(context.Background()); err != nil {
 		t.Fatalf("communicate: %v", err)

@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 )
 
@@ -18,7 +17,7 @@ func (c CommandList) rowMismatchCommand(_ context.Context, s *Shell, argv []stri
 		// Reporting the policy is the answer to the question ".row-mismatch" asks.
 		// See sessionsetting.go for why this is not an error and why it is on
 		// stderr.
-		printSessionSetting(settingRowMismatch, s.state.rowMismatch.String(),
+		s.printSessionSetting(settingRowMismatch, s.state.rowMismatch.String(),
 			strings.Join(model.RowMismatchPolicyNames, ", "))
 		return nil
 	}
@@ -39,7 +38,7 @@ func (c CommandList) rowMismatchCommand(_ context.Context, s *Shell, argv []stri
 		return nil
 	}
 
-	fmt.Fprintf(config.Stderr, "Change row-mismatch policy from %s to %s\n", s.state.rowMismatch, policy)
+	fmt.Fprintf(s.stderr, "Change row-mismatch policy from %s to %s\n", s.state.rowMismatch, policy)
 	s.state.rowMismatch = policy
 	s.usecases.importer.SetRowMismatchPolicy(policy)
 	return nil

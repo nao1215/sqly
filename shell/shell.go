@@ -15,21 +15,11 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/mattn/go-colorable"
 	"github.com/nao1215/filesql/dialect"
 	"github.com/nao1215/prompt"
 	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 	"github.com/nao1215/sqly/domain/sqltext"
-)
-
-var (
-	// Version is sqly command version. Version value is assigned by LDFLAGS.
-	Version string
-	// Stdout is new instance of Writer which handles escape sequence for stdout.
-	Stdout = colorable.NewColorableStdout()
-	// Stderr is new instance of Writer which handles escape sequence for stderr.
-	Stderr = colorable.NewColorableStderr()
 )
 
 const (
@@ -87,6 +77,15 @@ type Shell struct {
 	usecases  Usecases
 	state     *state
 	newPrompt promptFactory
+	// stdout receives results; stderr receives status lines, warnings, and
+	// errors. The caller supplies both, so tests can pass buffers and the
+	// interactive session can wrap them for CRLF.
+	stdout io.Writer
+	stderr io.Writer
+	// outputIsTTY reports whether stdout is a terminal, which decides whether
+	// the interactive session translates LF to CRLF. A test overrides it to
+	// reach the translation without a terminal.
+	outputIsTTY func() bool
 	// stdin is the source for non-TTY batch mode. It defaults to os.Stdin and
 	// is overridable in tests so piped input can be simulated without a terminal.
 	stdin io.Reader
@@ -248,12 +247,14 @@ type promptSession interface {
 
 type promptFactory func(prefix string, completer func(prompt.Document) []prompt.Suggestion, highlighter func(string) []prompt.StyleSpan) (promptSession, error)
 
-// NewShell return *Shell.
+// NewShell returns a Shell that writes to stdout and stderr.
 func NewShell(
 	arg *config.Arg,
 	cfg *config.Config,
 	cmds CommandList,
 	usecases Usecases,
+	stdout io.Writer,
+	stderr io.Writer,
 ) (*Shell, error) {
 	state, err := newState(arg)
 	if err != nil {
@@ -276,6 +277,9 @@ func NewShell(
 		usecases:       usecases,
 		state:          state,
 		files:          defaultFileOps(),
+		stdout:         stdout,
+		stderr:         stderr,
+		outputIsTTY:    config.IsOutputToTTY,
 		stdin:          os.Stdin,
 		isTTY:          config.IsInputFromTTY,
 		historyEnabled: true,
@@ -321,12 +325,12 @@ func NewShell(
 // After successful initialization, start the interactive shell.
 func (s *Shell) Run(ctx context.Context) error {
 	if s.argument.HelpFlag {
-		fmt.Fprintf(config.Stdout, "%s", s.argument.Usage)
+		fmt.Fprintf(s.stdout, "%s", s.argument.Usage)
 		return nil
 	}
 
 	if s.argument.VersionFlag {
-		s.argument.Version()
+		s.argument.Version(s.stdout)
 		return nil
 	}
 
@@ -567,7 +571,7 @@ func (s *Shell) communicate(ctx context.Context) error {
 	}
 	defer func() {
 		if err := p.Close(); err != nil {
-			fmt.Fprintf(config.Stderr, "failed to close prompt session: %v\n", err)
+			fmt.Fprintf(s.stderr, "failed to close prompt session: %v\n", err)
 		}
 	}()
 
@@ -582,13 +586,13 @@ func (s *Shell) communicate(ctx context.Context) error {
 	// A settings file that could not be read is worth one line, once, now that
 	// there is a screen to say it on. The session runs with the defaults.
 	if s.settingsErr != nil {
-		fmt.Fprintf(config.Stderr, "warning: %v; using the default theme\n", s.settingsErr)
+		fmt.Fprintf(s.stderr, "warning: %v; using the default theme\n", s.settingsErr)
 		s.settingsErr = nil
 	}
 
 	// Persistent raw mode disables the terminal's LF-to-CRLF mapping, so route
 	// command output through CRLF translation for the session. Restored on exit.
-	restoreOutput := installCRLFTranslation()
+	restoreOutput := s.installCRLFTranslation()
 	defer restoreOutput()
 
 	for {
@@ -615,7 +619,7 @@ func (s *Shell) communicate(ctx context.Context) error {
 		// this loop is what holds it.
 		if edit, err := isEditRequest(input); edit {
 			if err != nil {
-				fmt.Fprintf(config.Stderr, "%v\n", err)
+				fmt.Fprintf(s.stderr, "%v\n", err)
 				continue
 			}
 			replacement, session, err := s.editThenReopen(ctx, p)
@@ -623,7 +627,7 @@ func (s *Shell) communicate(ctx context.Context) error {
 				p = session
 			}
 			if err != nil {
-				fmt.Fprintf(config.Stderr, "%v\n", err)
+				fmt.Fprintf(s.stderr, "%v\n", err)
 				if session == nil {
 					return err // no prompt to go back to
 				}
@@ -638,7 +642,7 @@ func (s *Shell) communicate(ctx context.Context) error {
 			if errors.Is(err, ErrExitSqly) {
 				return nil // user input ".exit"
 			}
-			fmt.Fprintf(config.Stderr, "%v\n", err)
+			fmt.Fprintf(s.stderr, "%v\n", err)
 			continue
 		}
 	}
@@ -672,14 +676,14 @@ func (s *Shell) editThenReopen(ctx context.Context, p promptSession) (string, pr
 		return "", session, editErr
 	}
 	if edited == "" {
-		fmt.Fprintf(config.Stderr, "%s: nothing to run; the file was left empty\n", editCommand)
+		fmt.Fprintf(s.stderr, "%s: nothing to run; the file was left empty\n", editCommand)
 		return "", session, nil
 	}
 
 	// Echo what is about to run. The editor has drawn over the screen, so
 	// without this a statement appears to arrive from nowhere and its result
 	// cannot be told from the one before it.
-	fmt.Fprintf(config.Stdout, "%s\n", edited)
+	fmt.Fprintf(s.stdout, "%s\n", edited)
 	return edited, session, nil
 }
 
@@ -707,7 +711,7 @@ func (s *Shell) execWatchingForInterrupt(ctx context.Context, p promptSession, i
 	// A session context that is already done means the shell itself is stopping
 	// (a signal, a closed parent), which is not the user canceling a statement.
 	if runCtx.Err() != nil && ctx.Err() == nil {
-		fmt.Fprintf(config.Stderr, "^C\ncanceled: %s\n", previewStatement(input))
+		fmt.Fprintf(s.stderr, "^C\ncanceled: %s\n", previewStatement(input))
 		return nil
 	}
 	return err
@@ -776,7 +780,7 @@ func (s *Shell) disableHistory(err error) {
 		return
 	}
 	s.historyEnabled = false
-	fmt.Fprintf(config.Stderr, "warning: command history disabled (%v). Set SQLY_HISTORY_PATH to a writable path to enable it.\n", err)
+	fmt.Fprintf(s.stderr, "warning: command history disabled (%v). Set SQLY_HISTORY_PATH to a writable path to enable it.\n", err)
 }
 
 // validateBinaryOutputFormat rejects an --output-format that writes a binary
@@ -979,11 +983,11 @@ func (s *Shell) stageStdinDataset(ctx context.Context) (string, func(), error) {
 
 // printWelcomeMessage print version and help information.
 func (s *Shell) printWelcomeMessage() {
-	fmt.Fprintf(config.Stdout, "%s %s\n", color.GreenString("sqly"), config.GetVersion())
-	fmt.Fprintln(config.Stdout, "")
-	fmt.Fprintln(config.Stdout, "enter \"SQL query\" or \"sqly command that begins with a dot\".")
-	fmt.Fprintf(config.Stdout, "%s print usage, %s exit sqly.\n", color.CyanString(".help"), color.CyanString(".exit"))
-	fmt.Fprintln(config.Stdout, "")
+	fmt.Fprintf(s.stdout, "%s %s\n", color.GreenString("sqly"), config.GetVersion())
+	fmt.Fprintln(s.stdout, "")
+	fmt.Fprintln(s.stdout, "enter \"SQL query\" or \"sqly command that begins with a dot\".")
+	fmt.Fprintf(s.stdout, "%s print usage, %s exit sqly.\n", color.CyanString(".help"), color.CyanString(".exit"))
+	fmt.Fprintln(s.stdout, "")
 }
 
 // printPrompt print "sqly>" prompt and getting user input
@@ -1665,7 +1669,7 @@ func (s *Shell) runScript(ctx context.Context, elements []scriptElement) (bool, 
 		// print releases what it wrote, so it is dropped from the list the
 		// deferred cleanup closes.
 		s.capturedRowsets[i] = statementResult{}
-		if err := result.print(s.state.mode.PrintMode); err != nil {
+		if err := result.print(s.stdout, s.state.mode.PrintMode); err != nil {
 			return ranAny, err
 		}
 	}
@@ -1756,7 +1760,7 @@ func (s *Shell) execSQL(ctx context.Context, req string) error {
 		// UPDATE change" has an answer in every format rather than only in the
 		// ones a person reads.
 		if s.collectingOutput {
-			fmt.Fprint(config.Stderr, statementResultMessage(req, affectedRows, s.dialect()))
+			fmt.Fprint(s.stderr, statementResultMessage(req, affectedRows, s.dialect()))
 			return nil
 		}
 		// --output is only meaningful for a statement that produces a rowset. An
@@ -1774,7 +1778,7 @@ func (s *Shell) execSQL(ctx context.Context, req string) error {
 			s.pendingAffected = append(s.pendingAffected, msg)
 			return nil
 		}
-		fmt.Fprint(config.Stdout, msg)
+		fmt.Fprint(s.stdout, msg)
 		return nil
 	}
 
@@ -1794,9 +1798,9 @@ func (s *Shell) execSQL(ctx context.Context, req string) error {
 	// vertical blocks read as one run-on block. Only a format that allows several
 	// results reaches here more than once.
 	if s.printedResults > 0 {
-		fmt.Fprintln(config.Stdout)
+		fmt.Fprintln(s.stdout)
 	}
-	if err := result.print(s.state.mode.PrintMode); err != nil {
+	if err := result.print(s.stdout, s.state.mode.PrintMode); err != nil {
 		return err
 	}
 	s.printedResults++
@@ -1828,12 +1832,12 @@ func (r statementResult) rowCount() int {
 	return r.table.RowCount()
 }
 
-// print writes the rowset to stdout in mode.
-func (r statementResult) print(mode model.PrintMode) error {
+// print writes the rowset to w in mode.
+func (r statementResult) print(w io.Writer, mode model.PrintMode) error {
 	if r.stream == nil {
-		return printResultTable(r.table, mode)
+		return printResultTable(w, r.table, mode)
 	}
-	out := bufio.NewWriterSize(config.Stdout, 64*1024)
+	out := bufio.NewWriterSize(w, 64*1024)
 	_, err := r.stream.WriteTo(out)
 	if err = errors.Join(err, out.Flush()); err != nil {
 		return &outputPathError{Path: stdoutDestination, Err: fmt.Errorf("failed to print table: %w", err)}
@@ -1920,8 +1924,8 @@ const stdoutDestination = "stdout"
 // The printers write a row at a time, and stdout is not buffered, so each row
 // used to be a system call of its own. What a failed print had written before
 // it failed is still flushed, as it was when it went straight to stdout.
-func printResultTable(table *model.Table, mode model.PrintMode) error {
-	out := bufio.NewWriterSize(config.Stdout, 64*1024)
+func printResultTable(w io.Writer, table *model.Table, mode model.PrintMode) error {
+	out := bufio.NewWriterSize(w, 64*1024)
 	err := table.Print(out, mode)
 	err = errors.Join(err, out.Flush())
 	if err != nil {
@@ -1993,7 +1997,7 @@ func (s *Shell) outputToFile(table *model.Table) error {
 	}
 	// Status for a file-output operation is control-plane information; the data
 	// went to the file, so keep stdout empty and report progress on stderr.
-	fmt.Fprintf(config.Stderr, "Output sql result to %s (output mode=%s)\n",
+	fmt.Fprintf(s.stderr, "Output sql result to %s (output mode=%s)\n",
 		color.HiCyanString(filePath), exportFmt.String())
 	return nil
 }

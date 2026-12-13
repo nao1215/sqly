@@ -19,12 +19,6 @@ import (
 	"golang.org/x/text/transform"
 )
 
-// These tests intentionally avoid t.Parallel at the top level.
-// importCommand and runImport can write to the package-global
-// config.Stdout, and running them concurrently with shell_test helpers that
-// temporarily swap config.Stdout to an os.Pipe can deadlock on Windows due to
-// the smaller pipe buffer size.
-
 func TestImportDirectory_EmptyDir_ReturnsError(t *testing.T) {
 	s, cleanup, err := newShell(t, []string{"sqly"})
 	if err != nil {
@@ -125,10 +119,8 @@ func TestImportCommand_DownloadsHTTPURL(t *testing.T) {
 	defer server.Close()
 	s.httpClient = server.Client()
 
-	backupStderr := config.Stderr
-	defer func() { config.Stderr = backupStderr }()
 	var stderr bytes.Buffer
-	config.Stderr = &stderr
+	s.stderr = &stderr
 
 	if err := s.commands.importCommand(context.Background(), s, []string{server.URL + "/user.csv"}); err != nil {
 		t.Fatalf("importCommand: %v", err)
@@ -186,11 +178,11 @@ func TestSaveRefusesATableDownloadedFromAURL(t *testing.T) {
 	if err := s.commands.importCommand(context.Background(), s, []string{server.URL + "/user.csv"}); err != nil {
 		t.Fatalf("importCommand: %v", err)
 	}
-	if _, err := getExecStdOutput(t, s.exec, "UPDATE user SET first_name='P' WHERE identifier=1"); err != nil {
+	if _, err := getExecStdOutput(t, s, s.exec, "UPDATE user SET first_name='P' WHERE identifier=1"); err != nil {
 		t.Fatalf("UPDATE failed: %v", err)
 	}
 	var saveErr error
-	withStderr(t, func() {
+	withStderr(t, s, func() {
 		saveErr = s.commands.saveCommand(context.Background(), s, []string{inPlaceArg})
 	})
 	if saveErr == nil || !strings.Contains(saveErr.Error(), "came from a remote URL") {
@@ -456,7 +448,7 @@ func TestImportCommand_TopLevelErrorCarriesDetail(t *testing.T) {
 		defer cleanup()
 
 		var importErr error
-		captureStderr(t, func() {
+		captureStderr(t, s, func() {
 			importErr = s.commands.importCommand(ctx, s, []string{"missing_a.csv", "missing_b.csv"})
 		})
 		if importErr == nil {
@@ -482,7 +474,7 @@ func TestImportCommand_TopLevelErrorCarriesDetail(t *testing.T) {
 		defer cleanup()
 
 		var importErr error
-		captureStderr(t, func() {
+		captureStderr(t, s, func() {
 			importErr = s.commands.importCommand(ctx, s, []string{"testdata/user.csv", "missing_b.csv"})
 		})
 		if importErr == nil {
@@ -524,7 +516,7 @@ func TestShell_runImport_directoryImportsAndReportsTables(t *testing.T) {
 	}
 
 	// Import progress goes to stderr, so capture stderr here.
-	out := captureStderr(t, func() {
+	out := captureStderr(t, s, func() {
 		err = s.runImport(context.Background(), []string{dir}, []string{"fixtures"})
 	})
 	if err != nil {
@@ -869,10 +861,8 @@ func TestStagePseudoFileScopedToPseudoFiles(t *testing.T) {
 		t.Errorf("stagePseudoFileAsCSV staged a non-pseudo extensionless file %q, want it declined", plain)
 	}
 
-	backout, backerr := config.Stdout, config.Stderr
-	config.Stdout = &bytes.Buffer{}
-	config.Stderr = &bytes.Buffer{}
-	defer func() { config.Stdout, config.Stderr = backout, backerr }()
+	shell.stdout = &bytes.Buffer{}
+	shell.stderr = &bytes.Buffer{}
 	if err := shell.runImport(context.Background(), []string{plain}, []string{plain}); err == nil {
 		t.Error("runImport accepted a non-pseudo extensionless file, want an unsupported-format error")
 	}
@@ -1070,9 +1060,7 @@ func TestImportBaselineOnlyWhereWriteBackCanRun(t *testing.T) {
 			s.isTTY = func() bool { return false }
 			s.stdin = strings.NewReader("SELECT 1;\n")
 
-			backupOut := config.Stdout
-			config.Stdout = &strings.Builder{}
-			defer func() { config.Stdout = backupOut }()
+			s.stdout = &strings.Builder{}
 
 			if err := s.Run(context.Background()); err != nil {
 				t.Fatal(err)

@@ -56,8 +56,8 @@ func runDialect(t *testing.T, stdin string, args ...string) (stdout, stderr stri
 		shell.stdin = strings.NewReader(stdin)
 	}
 
-	stderr = captureStderr(t, func() {
-		stdout = captureStdout(t, func() {
+	stderr = captureStderr(t, shell, func() {
+		stdout = captureStdout(t, shell, func() {
 			if err := shell.Run(context.Background()); err != nil {
 				t.Fatalf("Run: %v", err)
 			}
@@ -165,8 +165,8 @@ func TestDialectWarning_DotDialectWarnsOnceAndDoesNotRearm(t *testing.T) {
 	defer cleanup()
 	ctx := context.Background()
 
-	stderr := captureStderr(t, func() {
-		_ = captureStdout(t, func() {
+	stderr := captureStderr(t, shell, func() {
+		_ = captureStdout(t, shell, func() {
 			for _, line := range []string{
 				".dialect postgresql",
 				".dialect sqlite",
@@ -196,8 +196,8 @@ func TestDialectWarning_SQLiteFirstThenPostgresWarnsAtTheSwitch(t *testing.T) {
 	defer cleanup()
 	ctx := context.Background()
 
-	quiet := captureStderr(t, func() {
-		_ = captureStdout(t, func() {
+	quiet := captureStderr(t, shell, func() {
+		_ = captureStdout(t, shell, func() {
 			if err := shell.exec(ctx, ".dialect sqlite"); err != nil {
 				t.Fatal(err)
 			}
@@ -207,8 +207,8 @@ func TestDialectWarning_SQLiteFirstThenPostgresWarnsAtTheSwitch(t *testing.T) {
 		t.Errorf(".dialect sqlite printed %d warning(s), want 0:\n%s", got, quiet)
 	}
 
-	loud := captureStderr(t, func() {
-		_ = captureStdout(t, func() {
+	loud := captureStderr(t, shell, func() {
+		_ = captureStdout(t, shell, func() {
 			if err := shell.exec(ctx, ".dialect postgresql"); err != nil {
 				t.Fatal(err)
 			}
@@ -308,8 +308,8 @@ func TestDialectWarning_ARejectedCommandLineIsSilent(t *testing.T) {
 	shell.isTTY = func() bool { return true }
 
 	var runErr error
-	stderr := captureStderr(t, func() {
-		_ = captureStdout(t, func() { runErr = shell.Run(context.Background()) })
+	stderr := captureStderr(t, shell, func() {
+		_ = captureStdout(t, shell, func() { runErr = shell.Run(context.Background()) })
 	})
 	if runErr == nil {
 		t.Fatal("--inspect with --sql was accepted, want a usage error")
@@ -336,8 +336,8 @@ func TestDialectWarning_TranslationFailuresDoNotRepeatIt(t *testing.T) {
 	// statement fails at translation rather than at SQLite.
 	shell.stdin = strings.NewReader("SELECT DISTINCT ON (a) a FROM x;\nSELECT DISTINCT ON (a) a FROM x;\n")
 
-	stderr := captureStderr(t, func() {
-		_ = captureStdout(t, func() { _ = shell.Run(context.Background()) })
+	stderr := captureStderr(t, shell, func() {
+		_ = captureStdout(t, shell, func() { _ = shell.Run(context.Background()) })
 	})
 	if got := countDialectWarnings(stderr); got != 1 {
 		t.Errorf("a script of failing statements printed %d warning(s), want 1:\n%s", got, stderr)

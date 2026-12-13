@@ -9,7 +9,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 )
 
@@ -89,7 +88,7 @@ func (c CommandList) saveCommand(ctx context.Context, s *Shell, argv []string) e
 	// non-interactive write-back contract, which also skips write-back for
 	// a read-only run.
 	if !s.dataChanged {
-		fmt.Fprintln(config.Stderr, noDataChangedMessage)
+		fmt.Fprintln(s.stderr, noDataChangedMessage)
 		return nil
 	}
 	if argv[0] == inPlaceArg {
@@ -154,7 +153,7 @@ func (s *Shell) finishNonInteractive(_ context.Context) error {
 // end. Calling it twice is harmless, which is what makes both paths safe.
 func (s *Shell) flushPendingAffected() {
 	for _, msg := range s.pendingAffected {
-		fmt.Fprint(config.Stdout, msg)
+		fmt.Fprint(s.stdout, msg)
 	}
 	s.pendingAffected = nil
 }
@@ -235,7 +234,7 @@ func (s *Shell) writeBack(ctx context.Context, destDir string, followSymlinks bo
 		// the write-back are released here; held to the end of the run they
 		// printed after the results of every later statement.
 		s.flushPendingAffected()
-		fmt.Fprintln(config.Stderr, "no imported table changed in this session; nothing to save")
+		fmt.Fprintln(s.stderr, "no imported table changed in this session; nothing to save")
 		return nil
 	}
 	if err := s.applySymlinkPolicy(destDir, targets, followSymlinks); err != nil {
@@ -288,7 +287,7 @@ func (s *Shell) applySymlinkPolicy(destDir string, targets []writeTarget, follow
 				tgt.table, tgt.dest, resolved, followSymlinksArg))
 			continue
 		}
-		fmt.Fprintf(config.Stderr, "following the symlink %s to %s\n", tgt.dest, resolved)
+		fmt.Fprintf(s.stderr, "following the symlink %s to %s\n", tgt.dest, resolved)
 	}
 
 	if len(problems) > 0 {
@@ -718,7 +717,7 @@ func (s *Shell) executeWriteBack(ctx context.Context, destDir string, targets []
 		}
 		// Write-back is a file-output operation; its confirmation is control-plane
 		// output and goes to stderr so stdout stays free of non-data noise.
-		fmt.Fprintln(config.Stderr, w.message)
+		fmt.Fprintln(s.stderr, w.message)
 	}
 	return nil
 }

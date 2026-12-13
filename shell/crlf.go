@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"io"
 	"sync"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // crlfWriter translates a lone LF ("\n") into CRLF ("\r\n") on the way to the
@@ -46,21 +44,21 @@ func (c *crlfWriter) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// installCRLFTranslation routes the shell's command output (config.Stdout and
-// config.Stderr) through crlfWriter for the duration of an interactive session
-// and returns a function that restores the original writers. It is a no-op when
-// stdout is not a terminal (piped or redirected, and in tests), because raw mode
+// installCRLFTranslation routes the shell's command output (s.stdout and
+// s.stderr) through crlfWriter for the duration of an interactive session and
+// returns a function that restores the original writers. It is a no-op when
+// stdout is not a terminal (piped or redirected), because raw mode
 // only affects a real terminal; there the caller gets back an unchanged restore
 // function so batch output keeps plain "\n".
-func installCRLFTranslation() func() {
-	if !config.IsOutputToTTY() {
+func (s *Shell) installCRLFTranslation() func() {
+	if !s.outputIsTTY() {
 		return func() {}
 	}
-	prevOut, prevErr := config.Stdout, config.Stderr
-	config.Stdout = &crlfWriter{w: prevOut}
-	config.Stderr = &crlfWriter{w: prevErr}
+	prevOut, prevErr := s.stdout, s.stderr
+	s.stdout = &crlfWriter{w: prevOut}
+	s.stderr = &crlfWriter{w: prevErr}
 	return func() {
-		config.Stdout = prevOut
-		config.Stderr = prevErr
+		s.stdout = prevOut
+		s.stderr = prevErr
 	}
 }

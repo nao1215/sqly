@@ -17,7 +17,7 @@ import (
 // --sql/--sql-file/batch) are translated.
 func (c CommandList) dialectCommand(_ context.Context, s *Shell, argv []string) error {
 	if len(argv) == 0 {
-		printSessionSetting(settingDialect, string(s.usecases.query.Dialect()), config.DialectNameList())
+		s.printSessionSetting(settingDialect, string(s.usecases.query.Dialect()), config.DialectNameList())
 		return nil
 	}
 	if len(argv) > 1 {
@@ -29,7 +29,7 @@ func (c CommandList) dialectCommand(_ context.Context, s *Shell, argv []string) 
 		return &invocationError{Err: fmt.Errorf("unknown SQL dialect %q (available: %s)", argv[0], config.DialectNameList())}
 	}
 	s.usecases.query.SetDialect(d)
-	fmt.Fprintf(config.Stderr, "dialect set to %s\n", d)
+	fmt.Fprintf(s.stderr, "dialect set to %s\n", d)
 	// Say what the choice means, at the moment it is made rather than at the
 	// moment it bites. The switch itself is the answer to "why did my query
 	// behave like SQLite?", and by the time a result looks wrong the connection
@@ -65,7 +65,7 @@ func (s *Shell) warnDialectTranslationOnce(d dialect.Dialect) {
 	// The spelling comes from filesql, which owns the dialect: a dialect added
 	// there arrives already knowing how its own project writes its name.
 	name := d.DisplayName()
-	fmt.Fprintf(config.Stderr,
+	fmt.Fprintf(s.stderr,
 		"Warning: %s syntax is translated to SQLite; execution uses SQLite semantics, not %s semantics.\n",
 		name, name)
 }

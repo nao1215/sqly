@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // copyFixture copies a testdata fixture into dir and returns the new path, so a
@@ -25,13 +23,12 @@ func copyFixture(t *testing.T, name, dir string) string {
 	return dst
 }
 
-// withStderr captures config.Stderr for the duration of fn so a save banner does
-// not pollute test output, and restores it afterward.
-func withStderr(t *testing.T, fn func()) {
+// withStderr points s.stderr at a scratch buffer for the duration of fn so a
+// save banner does not pollute test output, and restores it afterward.
+func withStderr(t *testing.T, s *Shell, fn func()) {
 	t.Helper()
-	backup := config.Stderr
-	config.Stderr = &strings.Builder{}
-	defer func() { config.Stderr = backup }()
+	_, restore := swapStderr(s)
+	defer restore()
 	fn()
 }
 
@@ -47,7 +44,7 @@ func reimportValue(t *testing.T, src, query string) string {
 	if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 		t.Fatalf("re-import %s: %v", src, err)
 	}
-	out, err := getExecStdOutput(t, shell.exec, query)
+	out, err := getExecStdOutput(t, shell, shell.exec, query)
 	if err != nil {
 		t.Fatalf("re-query failed: %v", err)
 	}
@@ -69,12 +66,12 @@ func TestWriteBack_ACHRoundTrip(t *testing.T) {
 	if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := getExecStdOutput(t, shell.exec,
+	if _, err := getExecStdOutput(t, shell, shell.exec,
 		"UPDATE ppd_debit_entries SET individual_name='Updated Receiver' WHERE entry_index=0"); err != nil {
 		t.Fatalf("UPDATE failed: %v", err)
 	}
 
-	withStderr(t, func() {
+	withStderr(t, shell, func() {
 		if err := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg}); err != nil {
 			t.Fatalf(".save --in-place on an ACH set returned error: %v", err)
 		}
@@ -101,11 +98,11 @@ func TestWriteBack_ACHSaveTablesDir(t *testing.T) {
 	if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := getExecStdOutput(t, shell.exec,
+	if _, err := getExecStdOutput(t, shell, shell.exec,
 		"UPDATE ppd_debit_entries SET individual_name='Dir Receiver' WHERE entry_index=0"); err != nil {
 		t.Fatalf("UPDATE failed: %v", err)
 	}
-	withStderr(t, func() {
+	withStderr(t, shell, func() {
 		if err := shell.commands.saveCommand(context.Background(), shell, []string{outDir}); err != nil {
 			t.Fatalf(".save DIR on an ACH set returned error: %v", err)
 		}
@@ -141,11 +138,11 @@ func TestWriteBack_FedWireRoundTrip(t *testing.T) {
 	if !strings.Contains(before, "sender_reference") && !strings.Contains(before, "business_function_code") {
 		t.Skip("Fedwire fixture schema does not expose an expected column; skipping")
 	}
-	if _, err := getExecStdOutput(t, shell.exec,
+	if _, err := getExecStdOutput(t, shell, shell.exec,
 		"UPDATE customer_transfer_message SET sender_reference='SQLYREF001'"); err != nil {
 		t.Fatalf("UPDATE failed: %v", err)
 	}
-	withStderr(t, func() {
+	withStderr(t, shell, func() {
 		if err := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg}); err != nil {
 			t.Fatalf(".save --in-place on a Fedwire set returned error: %v", err)
 		}
@@ -182,13 +179,13 @@ func TestWriteBack_ACHFromDirectoryRejected(t *testing.T) {
 	if err := shell.commands.importCommand(context.Background(), shell, []string{sub}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := getExecStdOutput(t, shell.exec,
+	if _, err := getExecStdOutput(t, shell, shell.exec,
 		"UPDATE ppd_debit_entries SET individual_name='X' WHERE entry_index=0"); err != nil {
 		t.Fatalf("UPDATE failed: %v", err)
 	}
 
 	var saveErr error
-	withStderr(t, func() {
+	withStderr(t, shell, func() {
 		saveErr = shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg})
 	})
 	if saveErr == nil {
@@ -214,7 +211,7 @@ func TestWriteBack_ACHRejectsIncompleteSet(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Change a row so the session is not read-only, then remove a companion table.
-	if _, err := getExecStdOutput(t, shell.exec,
+	if _, err := getExecStdOutput(t, shell, shell.exec,
 		"UPDATE ppd_debit_entries SET individual_name='X' WHERE entry_index=0"); err != nil {
 		t.Fatalf("UPDATE failed: %v", err)
 	}
@@ -223,7 +220,7 @@ func TestWriteBack_ACHRejectsIncompleteSet(t *testing.T) {
 	}
 
 	var saveErr error
-	withStderr(t, func() {
+	withStderr(t, shell, func() {
 		saveErr = shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg})
 	})
 	if saveErr == nil {
@@ -295,12 +292,12 @@ func TestWriteBack_ACHSaveDirRefusesWhatItWouldOverwrite(t *testing.T) {
 			if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := getExecStdOutput(t, shell.exec,
+			if _, err := getExecStdOutput(t, shell, shell.exec,
 				"UPDATE ppd_debit_entries SET individual_name='Nobody' WHERE entry_index=0"); err != nil {
 				t.Fatalf("UPDATE failed: %v", err)
 			}
 			var saveErr error
-			withStderr(t, func() {
+			withStderr(t, shell, func() {
 				saveErr = shell.commands.saveCommand(context.Background(), shell, []string{outDir})
 			})
 			if saveErr == nil || !strings.Contains(saveErr.Error(), tt.want) {
@@ -331,7 +328,7 @@ func TestWriteBack_ACHSaveSkipsAnUnchangedSet(t *testing.T) {
 	if err := shell.commands.importCommand(context.Background(), shell, []string{src}); err != nil {
 		t.Fatal(err)
 	}
-	withStderr(t, func() {
+	withStderr(t, shell, func() {
 		if err := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg}); err != nil {
 			t.Fatalf(".save --in-place of an unchanged ACH set: %v", err)
 		}

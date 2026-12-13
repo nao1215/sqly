@@ -54,8 +54,8 @@ func TestSessionSettings_AnswerTheSameWayWithNoArgument(t *testing.T) {
 			s := newBoundaryTestShell(t, Usecases{query: query})
 
 			var stderr string
-			stdout := captureStdout(t, func() {
-				stderr = captureStderr(t, func() {
+			stdout := captureStdout(t, s, func() {
+				stderr = captureStderr(t, s, func() {
 					if err := tt.run(t, s); err != nil {
 						t.Fatalf("%s with no argument = %v, want the current value", tt.name, err)
 					}

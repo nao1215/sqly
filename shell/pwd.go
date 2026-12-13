@@ -4,12 +4,10 @@ import (
 	"context"
 	"fmt"
 	"os"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // pwdCommand print current working directory.
-func (c CommandList) pwdCommand(_ context.Context, _ *Shell, argv []string) error {
+func (c CommandList) pwdCommand(_ context.Context, s *Shell, argv []string) error {
 	if len(argv) > 0 {
 		return &invocationError{Err: fmt.Errorf(".pwd takes no arguments, got %d", len(argv))}
 	}
@@ -17,6 +15,6 @@ func (c CommandList) pwdCommand(_ context.Context, _ *Shell, argv []string) erro
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(config.Stdout, dir)
+	fmt.Fprintln(s.stdout, dir)
 	return nil
 }

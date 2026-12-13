@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 )
 
@@ -105,7 +104,7 @@ func (c CommandList) dumpCommand(ctx context.Context, s *Shell, argv []string) e
 	}
 	// .dump writes data to a file, so its status line is control-plane output
 	// and goes to stderr, keeping stdout free of non-data noise.
-	fmt.Fprintf(config.Stderr, "dump `%s` table to %s (mode=%s)\n",
+	fmt.Fprintf(s.stderr, "dump `%s` table to %s (mode=%s)\n",
 		color.CyanString(argv[0]), color.HiCyanString(filePath), exportFmt.String())
 
 	return nil
