@@ -1,14 +1,21 @@
 version: 3
 workdir: .
 
+# work/ is a gitignored local scratch directory (see /work in .gitignore) used
+# for replace-based library checkouts. go-arch-lint v1.13+ walks the whole
+# project tree, including gitignored dirs, so exclude it, or its files are
+# reported as "not attached to any component". Use exclude, which is resolved
+# against workdir; excludeFiles patterns are matched against absolute paths, and
+# a pattern for /work/ there also matched the CI checkout under
+# /home/runner/work/ and left nothing to check.
+# go-arch-lint skips files by a plain prefix match on this path, so "work"
+# would also hide a sibling such as workbench/. scripts/arch_lint_canary.sh
+# fails if a tracked top-level directory other than work/ starts with "work".
+exclude:
+  - work
+
 excludeFiles:
   - "^.*_test\\.go$"
-  - "^.*\/test\/.*$"
-  # work/ is a gitignored local scratch directory (see /work in .gitignore) used
-  # for replace-based library checkouts. go-arch-lint v1.13+ walks the whole
-  # project tree, including gitignored dirs, so exclude it to avoid flagging
-  # those files as "not attached to any component".
-  - "^.*\/work\/.*$"
 
 vendors:
   color: { in: github.com/fatih/color } 
@@ -46,6 +53,7 @@ components:
   interactor: { in: interactor/** }
   config: { in: config }
   testutil: { in: testutil }
+  sqlname: { in: internal/sqlname }
   di: { in: di }
   mock: { in: [] }
 
@@ -121,6 +129,7 @@ deps:
     mayDependOn:
       - model
       - usecase
+      - sqlname
   usecase:
     canUse:
       - filesql
@@ -150,6 +159,10 @@ deps:
   infrastructure:
     mayDependOn:
       - model
+      # The SQL builders split a main. or temp. prefix off a table name before
+      # quoting it, the same way the shell does when it resolves a table, so
+      # both share sqlname.
+      - sqlname
   memory-infra:
     canUse:
       - filesql

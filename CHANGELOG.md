@@ -8,6 +8,7 @@
 * Dependencies: `golang.org/x/net` v0.65.0, the fixed version for CVE-2026-97047 and CVE-2026-97044 that Trivy reports against `go.mod`. The copy of this code inside the Go standard library is fixed by the Go toolchain; release binaries are built with the latest stable Go.
 * Internal: `main` creates stdout and stderr and passes them to the shell; `config.Stdout` and `config.Stderr` are removed. `memory.NewSQLite3Repository` returns `*memory.SQLite3Repository`. No user-visible change.
 * Tests: the interactive shell's CRLF line endings on a terminal and plain LF on a pipe are pinned by a unit test and a PTY test.
+* CI: the architecture lint checks files again. Its pattern for the local `work/` directory was matched against absolute paths, so it also matched the CI checkout under `/home/runner/work/` and excluded every file. `work/` is now excluded by its path in the repository, `internal/sqlname` is a component that the shell and `infrastructure` may use, and a check plants one violation and fails unless the lint reports it.
 
 ## [v1.8.1](https://github.com/nao1215/sqly/compare/v1.8.0...v1.8.1) (2026-12-04)
 

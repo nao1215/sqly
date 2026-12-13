@@ -34,8 +34,14 @@ jobs:
 
       - name: Install tools
         run: |
-          go install github.com/fe3dback/go-arch-lint@v1.15.0
+          go install github.com/fe3dback/go-arch-lint@v1.19.0
       
       - name: Lint architecture
         run: |
           go-arch-lint check
+
+      # A passing check cannot tell "no violations" from "no files checked", so
+      # plant one violation and require go-arch-lint to report it from this
+      # checkout.
+      - name: Check that the architecture lint sees the files
+        run: sh scripts/arch_lint_canary.sh
