@@ -75,6 +75,7 @@ tools: ## Install dependency tools
 lint: ## Lint code
 	golangci-lint run --config .golangci.yml
 	go-arch-lint check
+	sh scripts/arch_lint_canary.sh
 
 .DEFAULT_GOAL := help
 help:  
