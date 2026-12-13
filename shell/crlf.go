@@ -47,7 +47,7 @@ func (c *crlfWriter) Write(p []byte) (int, error) {
 // installCRLFTranslation routes the shell's command output (s.stdout and
 // s.stderr) through crlfWriter for the duration of an interactive session and
 // returns a function that restores the original writers. It is a no-op when
-// stdout is not a terminal (piped or redirected, and in tests), because raw mode
+// stdout is not a terminal (piped or redirected), because raw mode
 // only affects a real terminal; there the caller gets back an unchanged restore
 // function so batch output keeps plain "\n".
 func (s *Shell) installCRLFTranslation() func() {

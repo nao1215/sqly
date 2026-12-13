@@ -35,8 +35,8 @@ var (
 )
 
 // NewShell builds the sqly application from args and returns it together with
-// the function that releases everything it opened. The shell writes its output
-// to stdout and its status lines, warnings, and errors to stderr.
+// the function that releases everything it opened. The shell writes to stdout
+// and stderr.
 //
 // The returned cleanup is the caller's to run exactly once, and only when the
 // error is nil: a failure releases whatever it had already opened before

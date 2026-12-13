@@ -105,9 +105,7 @@ deps:
       - runewidth
       - tablewriter
   cmd:
-    # main makes the colorable stdout and stderr and hands them down, so the
-    # writers are chosen once, at the entry point, rather than read from a
-    # package variable by every layer that prints.
+    # main creates the colorable writers and passes them down.
     canUse:
       - go-colorable
     mayDependOn:

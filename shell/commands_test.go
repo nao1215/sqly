@@ -625,8 +625,7 @@ func TestShell_getFilePathCompletions_edgeCases(t *testing.T) {
 }
 
 // captureStdout runs f with s.stdout redirected to a buffer and returns what
-// was written. It lets command tests assert on user-facing output without a
-// full shell.
+// was written.
 func captureStdout(t *testing.T, s *Shell, f func()) string {
 	t.Helper()
 	buf, restore := swapStdout(s)

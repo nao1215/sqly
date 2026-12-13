@@ -1135,10 +1135,6 @@ func newShell(tb testing.TB, args []string) (*Shell, func(), error) {
 	}, nil
 }
 
-// The helpers below point the shell's stdout or stderr at a buffer while f runs
-// and restore it afterwards, so what a call printed is read from the shell it
-// ran on and the test needs no process-wide writer.
-
 // swapStdout points s.stdout at a new buffer and returns the buffer with the
 // function that puts the old writer back.
 func swapStdout(s *Shell) (*bytes.Buffer, func()) {

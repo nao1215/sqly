@@ -11,8 +11,7 @@ import (
 )
 
 // captureLsStdout runs f on a shell whose stdout is a buffer and returns what
-// it wrote. Kept local to the cd/ls tests so it does not collide with other
-// capture helpers in the package.
+// it wrote.
 func captureLsStdout(t *testing.T, f func(s *Shell) error) (string, error) {
 	t.Helper()
 	buf := bytes.NewBuffer(nil)

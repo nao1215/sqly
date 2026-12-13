@@ -28,14 +28,13 @@ type SQLite3Repository struct {
 	db *sql.DB
 }
 
-// The interactor takes the interface so a test can put a mock in its place;
-// this keeps the concrete type from drifting away from it.
+// The interactor depends on the interface so tests can mock it; this assertion
+// keeps the two in sync.
 var _ repository.SQLite3Repository = (*SQLite3Repository)(nil)
 
 // NewSQLite3Repository returns the repository over the session database db.
-// It returns the concrete type rather than repository.SQLite3Repository: the
-// caller decides which interface it needs, and di hands it on as the one the
-// interactor declares.
+// It returns the concrete type; di passes it to the interactor as
+// repository.SQLite3Repository.
 func NewSQLite3Repository(db config.MemoryDB) *SQLite3Repository {
 	return &SQLite3Repository{db: db}
 }

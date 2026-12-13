@@ -25,8 +25,7 @@ var osExit = os.Exit
 //
 // The colorable writers pass ANSI escape sequences through on Unix and
 // translate them to console calls on a Windows console that does not
-// understand them. They are made here, once, and handed down, so nothing below
-// main reaches for a process-wide writer.
+// understand them. They are created here and passed down.
 func main() {
 	config.InitSQLite3()
 	osExit(run(os.Args, colorable.NewColorableStdout(), colorable.NewColorableStderr()))

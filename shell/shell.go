@@ -77,11 +77,9 @@ type Shell struct {
 	usecases  Usecases
 	state     *state
 	newPrompt promptFactory
-	// stdout receives results and the output a command was asked for; stderr
-	// receives status lines, warnings, and errors. They are the caller's, so a
-	// test reads what the shell wrote from a buffer instead of swapping a
-	// process-wide writer, and the interactive session can wrap them for CRLF
-	// translation without anything outside the shell seeing it.
+	// stdout receives results; stderr receives status lines, warnings, and
+	// errors. The caller supplies both, so tests can pass buffers and the
+	// interactive session can wrap them for CRLF.
 	stdout io.Writer
 	stderr io.Writer
 	// outputIsTTY reports whether stdout is a terminal, which decides whether
@@ -249,8 +247,7 @@ type promptSession interface {
 
 type promptFactory func(prefix string, completer func(prompt.Document) []prompt.Suggestion, highlighter func(string) []prompt.StyleSpan) (promptSession, error)
 
-// NewShell return *Shell. stdout and stderr are where the shell writes; the
-// caller decides what they are (a colorable terminal writer in sqly itself).
+// NewShell returns a Shell that writes to stdout and stderr.
 func NewShell(
 	arg *config.Arg,
 	cfg *config.Config,
@@ -1835,7 +1832,7 @@ func (r statementResult) rowCount() int {
 	return r.table.RowCount()
 }
 
-// print writes the rowset to stdout, which is w, in mode.
+// print writes the rowset to w in mode.
 func (r statementResult) print(w io.Writer, mode model.PrintMode) error {
 	if r.stream == nil {
 		return printResultTable(w, r.table, mode)
