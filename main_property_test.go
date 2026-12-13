@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/csv"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -14,7 +15,6 @@ import (
 	"testing"
 
 	"github.com/nao1215/filesql"
-	"github.com/nao1215/sqly/config"
 	"pgregory.net/rapid"
 )
 
@@ -127,11 +127,8 @@ func runSqly(t *rapid.T, dir, name string, data []byte, query string) string {
 	if err := os.WriteFile(path, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	backup := config.Stdout
 	var out bytes.Buffer
-	config.Stdout = &out
-	code := run([]string{"sqly", "--output-format", "csv", "--sql", query, path})
-	config.Stdout = backup
+	code := run([]string{"sqly", "--output-format", "csv", "--sql", query, path}, &out, io.Discard)
 	if code != 0 {
 		t.Fatalf("sqly exited %d on %s for %q", code, name, query)
 	}
@@ -142,8 +139,6 @@ func runSqly(t *rapid.T, dir, name string, data []byte, query string) string {
 // generated table as CSV, TSV, LTSV and gzip-compressed CSV and asks sqly the
 // same question of each. The format is only how the file is written, so every
 // answer has to be the one the plain CSV gives.
-//
-// It is not parallel: run prints through the config.Stdout global.
 func TestMetamorphic_TheSameTableAnswersTheSameFromEveryFormat(t *testing.T) {
 	base := t.TempDir()
 	draw := 0
@@ -179,8 +174,6 @@ func TestMetamorphic_TheSameTableAnswersTheSameFromEveryFormat(t *testing.T) {
 // reading the rows through database/sql. sqly adds the shell, the argument
 // handling and the CSV printer on top, and none of those may change a value,
 // drop a row or reorder the columns.
-//
-// It is not parallel: run prints through the config.Stdout global.
 func TestDifferential_SqlyPrintsWhatTheDatabaseAnswers(t *testing.T) {
 	base := t.TempDir()
 	draw := 0

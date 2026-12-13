@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/xuri/excelize/v2"
 )
 
@@ -108,10 +107,8 @@ func runShell(t *testing.T, args []string) (stdout, stderr string, err error) {
 	}
 	defer cleanup()
 
-	backupOut, backupErr := config.Stdout, config.Stderr
 	var out, errOut strings.Builder
-	config.Stdout, config.Stderr = &out, &errOut
-	defer func() { config.Stdout, config.Stderr = backupOut, backupErr }()
+	shell.stdout, shell.stderr = &out, &errOut
 
 	shell.isTTY = func() bool { return false }
 	err = shell.Run(context.Background())

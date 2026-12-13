@@ -6,8 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"time"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // What sqly does with a run is decided by three things: whether a query was
@@ -156,7 +154,7 @@ func (s *Shell) planWithQuerySource(plan runPlan) (runPlan, error) {
 	}
 	switch kind {
 	case stdinPipe, stdinFile:
-		fmt.Fprintf(config.Stderr,
+		fmt.Fprintf(s.stderr,
 			"warning: standard input was not read; %s works from %s. To query it, add --stdin-format FORMAT.\n",
 			plan.mode, plan.mode.source())
 	default:

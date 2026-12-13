@@ -441,7 +441,7 @@ func TestInspect_FailureLeavesStdoutEmpty(t *testing.T) {
 	shell.isTTY = func() bool { return true }
 
 	var runErr error
-	out := captureStdout(t, func() {
+	out := captureStdout(t, shell, func() {
 		runErr = shell.Run(context.Background())
 	})
 	if runErr == nil {

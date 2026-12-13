@@ -5,7 +5,6 @@ import (
 	"context"
 	"testing"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 	"github.com/nao1215/sqly/interactor/mock"
 	"go.uber.org/mock/gomock"
@@ -20,10 +19,8 @@ func TestCommandList_rowMismatchCommand_SetsPolicy(t *testing.T) {
 
 	shell := newBoundaryTestShell(t, Usecases{importer: importer})
 
-	backup := config.Stderr
-	defer func() { config.Stderr = backup }()
 	var buf bytes.Buffer
-	config.Stderr = &buf
+	shell.stderr = &buf
 
 	if err := NewCommands().rowMismatchCommand(context.Background(), shell, []string{"pad"}); err != nil {
 		t.Fatalf("rowMismatchCommand returned error: %v", err)
@@ -51,10 +48,8 @@ func TestCommandList_rowMismatchCommand_Errors(t *testing.T) {
 			// No policy change is expected on any error path.
 			shell := newBoundaryTestShell(t, Usecases{importer: importer})
 
-			backup := config.Stderr
-			defer func() { config.Stderr = backup }()
 			var buf bytes.Buffer
-			config.Stderr = &buf
+			shell.stderr = &buf
 
 			if err := NewCommands().rowMismatchCommand(context.Background(), shell, tt.argv); err == nil {
 				t.Fatalf("expected an error for argv %v, got nil", tt.argv)
@@ -76,10 +71,8 @@ func TestCommandList_rowMismatchCommand_CurrentPolicyIsANoOp(t *testing.T) {
 	// No SetRowMismatchPolicy call is expected: nothing changed.
 	shell := newBoundaryTestShell(t, Usecases{importer: importer})
 
-	backup := config.Stderr
-	defer func() { config.Stderr = backup }()
 	var buf bytes.Buffer
-	config.Stderr = &buf
+	shell.stderr = &buf
 
 	if err := NewCommands().rowMismatchCommand(context.Background(), shell, []string{"error"}); err != nil {
 		t.Fatalf("selecting the current policy returned %v, want nil", err)

@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 	"github.com/olekukonko/tablewriter"
 	"github.com/olekukonko/tablewriter/tw"
@@ -41,10 +40,10 @@ func (c CommandList) tablesCommand(ctx context.Context, s *Shell, argv []string)
 			records = append(records, model.Record{t.Name(), schemaOf(t)})
 		}
 		out := model.NewTable("tables", model.Header{tablesColumnName, tablesColumnSchema}, records)
-		return out.Print(config.Stdout, s.state.mode.PrintMode)
+		return out.Print(s.stdout, s.state.mode.PrintMode)
 	}
 
-	if err := printTables(config.Stdout, tables); err != nil {
+	if err := printTables(s.stdout, tables); err != nil {
 		return fmt.Errorf("failed to print tables: %w", err)
 	}
 	return nil

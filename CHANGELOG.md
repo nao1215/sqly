@@ -6,6 +6,8 @@
 
 * Building sqly from source now needs Go 1.26.12 or later (was 1.26.11). Go 1.26.12 fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in `net/http`, which sqly reaches through remote input downloads. Prebuilt binaries are unaffected.
 * Dependencies: `golang.org/x/net` v0.65.0, the fixed version for CVE-2026-97047 and CVE-2026-97044 that Trivy reports against `go.mod`. The copy of this code inside the Go standard library is fixed by the Go toolchain; release binaries are built with the latest stable Go.
+* Internal: the shell writes to the stdout and stderr that `main` creates and passes in, in place of the package variables `config.Stdout` and `config.Stderr`, which are gone. `memory.NewSQLite3Repository` returns its concrete type. No change for users: output, colors, and exit codes are the same.
+* Tests: the CRLF line endings of the interactive shell's stdout and stderr on a terminal, and the plain LF on a pipe, are pinned in a unit test and a PTY test.
 
 ## [v1.8.1](https://github.com/nao1215/sqly/compare/v1.8.0...v1.8.1) (2026-12-04)
 

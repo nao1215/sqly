@@ -2,8 +2,6 @@ package shell
 
 import (
 	"fmt"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // The session settings are .dialect, .mode, and .row-mismatch. Each names one
@@ -28,8 +26,8 @@ import (
 // printSessionSetting reports one session setting: "current <setting>: <value>
 // (available: <values>)". available is the comma-separated list of accepted
 // values, taken from whichever registry owns them.
-func printSessionSetting(setting, current, available string) {
-	fmt.Fprintf(config.Stderr, "current %s: %s (available: %s)\n", setting, current, available)
+func (s *Shell) printSessionSetting(setting, current, available string) {
+	fmt.Fprintf(s.stderr, "current %s: %s (available: %s)\n", setting, current, available)
 }
 
 // The setting names printSessionSetting prints, spelled once so the three

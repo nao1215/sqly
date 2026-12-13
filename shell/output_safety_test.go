@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 )
 
@@ -108,12 +107,9 @@ func TestPrintResultTable_ReportsAnUnrepresentableValueAsOutput(t *testing.T) {
 		[]model.Record{{"a\tb"}},
 	)
 
+	t.Parallel()
 	var buf bytes.Buffer
-	stdout := config.Stdout
-	config.Stdout = &buf
-	t.Cleanup(func() { config.Stdout = stdout })
-
-	err := printResultTable(table, model.PrintModeLTSV)
+	err := printResultTable(&buf, table, model.PrintModeLTSV)
 	if err == nil {
 		t.Fatal("want an error for a tab inside an LTSV value, got nil")
 	}

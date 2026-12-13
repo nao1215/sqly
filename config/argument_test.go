@@ -574,29 +574,14 @@ func TestGetVersion(t *testing.T) {
 func TestVersion(t *testing.T) {
 	t.Run("get version with escape sequence", func(t *testing.T) {
 		Version = "test-version"
-		got := getStdout(t, version)
+		var buf bytes.Buffer
+		version(&buf)
 
-		want := "sqly test-version"
-		if diff := cmp.Diff(got, want); diff != "" {
+		want := "sqly test-version\n"
+		if diff := cmp.Diff(buf.String(), want); diff != "" {
 			t.Errorf("value is mismatch (-got +want):\n%s", diff)
 		}
 	})
-}
-
-func getStdout(t *testing.T, f func()) string {
-	t.Helper()
-	backupColorStdout := Stdout
-	defer func() {
-		Stdout = backupColorStdout
-	}()
-
-	var buffer bytes.Buffer
-	Stdout = &buffer
-
-	f()
-
-	s := buffer.String()
-	return s[:len(s)-1]
 }
 
 // TestNewArgDependentFlagValidation covers the flag dependencies the parser

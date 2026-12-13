@@ -119,7 +119,7 @@ func TestTableChanged_Cov(t *testing.T) {
 	}
 	defer cleanup()
 
-	_ = captureStderr(t, func() {
+	_ = captureStderr(t, s, func() {
 		if impErr := s.commands.importCommand(context.Background(), s, []string{src}); impErr != nil {
 			t.Fatalf("import: %v", impErr)
 		}
@@ -131,7 +131,7 @@ func TestTableChanged_Cov(t *testing.T) {
 	if s.tableChanged(context.Background(), "t") {
 		t.Error("a freshly imported table must match its baseline (unchanged)")
 	}
-	_ = captureStdout(t, func() {
+	_ = captureStdout(t, s, func() {
 		if execErr := s.exec(context.Background(), "UPDATE t SET name='b' WHERE id=1"); execErr != nil {
 			t.Fatalf("update: %v", execErr)
 		}
@@ -190,7 +190,7 @@ func TestSaveFinancialSetToDir(t *testing.T) {
 	}
 	defer cleanup()
 
-	_ = captureStderr(t, func() {
+	_ = captureStderr(t, s, func() {
 		if impErr := s.commands.importCommand(context.Background(), s, []string{src}); impErr != nil {
 			t.Fatalf("import ACH: %v", impErr)
 		}
@@ -204,7 +204,7 @@ func TestSaveFinancialSetToDir(t *testing.T) {
 	s.dataChanged = true
 
 	outDir := filepath.Join(dir, "out")
-	stderr := captureStderr(t, func() {
+	stderr := captureStderr(t, s, func() {
 		if saveErr := s.commands.saveCommand(context.Background(), s, []string{outDir}); saveErr != nil {
 			t.Fatalf(".save DIR for ACH set: %v", saveErr)
 		}
@@ -232,7 +232,7 @@ func TestSaveFinancialSetFedwireInPlace(t *testing.T) {
 	}
 	defer cleanup()
 
-	_ = captureStderr(t, func() {
+	_ = captureStderr(t, s, func() {
 		if impErr := s.commands.importCommand(context.Background(), s, []string{src}); impErr != nil {
 			t.Fatalf("import Fedwire: %v", impErr)
 		}
@@ -245,7 +245,7 @@ func TestSaveFinancialSetFedwireInPlace(t *testing.T) {
 	delete(s.sourceBaseline, "customer_transfer_message")
 	s.dataChanged = true
 
-	stderr := captureStderr(t, func() {
+	stderr := captureStderr(t, s, func() {
 		if saveErr := s.commands.saveCommand(context.Background(), s, []string{inPlaceArg}); saveErr != nil {
 			t.Fatalf(".save --in-place for Fedwire set: %v", saveErr)
 		}

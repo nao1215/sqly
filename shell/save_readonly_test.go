@@ -15,9 +15,6 @@ import (
 // writable directory and never consults the file's own mode — so a read-only
 // file was replaced at exit 0, and its mode was faithfully copied onto the new
 // content, leaving the protection in place over data the user had protected.
-//
-// None of these call t.Parallel: runScriptStreams swaps config.Stdout and
-// config.Stderr, which are process-wide.
 
 // requireModeEnforcement skips when the process can write regardless of the
 // mode bits, which is the case for root and for Windows, where a read-only file

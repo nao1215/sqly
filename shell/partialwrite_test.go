@@ -3,6 +3,7 @@ package shell
 import (
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -76,7 +77,7 @@ func TestOutputWrite_FallbackCopyFailurePreservesTheDestination(t *testing.T) {
 	}
 
 	ops := defaultFileOps()
-	s := &Shell{files: ops}
+	s := &Shell{files: ops, stdout: io.Discard, stderr: io.Discard}
 	s.files.Rename = alwaysFailRename(errors.New("rename refused, as on Windows"))
 	copyFailure := errors.New("no space left on device")
 	// The backup is taken only once the rename has been refused, so call 1 is the
@@ -113,7 +114,7 @@ func TestOutputWrite_RestoreFailureIsReportedWithTheCause(t *testing.T) {
 	}
 
 	ops := defaultFileOps()
-	s := &Shell{files: ops}
+	s := &Shell{files: ops, stdout: io.Discard, stderr: io.Discard}
 	s.files.Rename = alwaysFailRename(errors.New("rename refused"))
 	copyFailure := errors.New("disk full")
 	restoreFailure := errors.New("restore refused")
@@ -162,7 +163,7 @@ func TestOutputWrite_FallbackCopySucceedsWhenRenameIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	s := &Shell{files: defaultFileOps()}
+	s := &Shell{files: defaultFileOps(), stdout: io.Discard, stderr: io.Discard}
 	s.files.Rename = alwaysFailRename(errors.New("rename refused, as on Windows"))
 
 	const updated = "id\n2\n"
@@ -192,7 +193,7 @@ func TestOutputWrite_FailedCommitToANewPathLeavesNoFile(t *testing.T) {
 	}
 
 	ops := defaultFileOps()
-	s := &Shell{files: ops}
+	s := &Shell{files: ops, stdout: io.Discard, stderr: io.Discard}
 	// The destination does not exist, so a rename is what runs — and a rename
 	// that fails creates nothing. Stat must therefore report the destination as
 	// missing for the fallback to be skipped.
@@ -228,7 +229,7 @@ func TestWriteBack_PartialCopyOnTheSecondTargetRestoresBoth(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, first, second)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "people", "places")
 
 	ops := defaultFileOps()
@@ -269,7 +270,7 @@ func TestWriteBack_FallbackCopyOnEveryTargetStillSaves(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, first, second)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "people", "places")
 
 	ops := defaultFileOps()
@@ -303,7 +304,7 @@ func TestOutputWrite_SuccessfulRenameCopiesNothing(t *testing.T) {
 	}
 
 	ops := defaultFileOps()
-	s := &Shell{files: ops}
+	s := &Shell{files: ops, stdout: io.Discard, stderr: io.Discard}
 	copies := 0
 	s.files.Copy = func(src, dst string) error {
 		copies++
@@ -374,7 +375,7 @@ func TestOutputWrite_FollowsASymlink(t *testing.T) {
 		t.Skipf("symlinks not supported here: %v", err)
 	}
 
-	s := &Shell{files: defaultFileOps()}
+	s := &Shell{files: defaultFileOps(), stdout: io.Discard, stderr: io.Discard}
 	const updated = "id\n2\n"
 	if err := s.writeFileAtomically(link, func(staging string) error {
 		return os.WriteFile(staging, []byte(updated), 0o600)
@@ -484,7 +485,7 @@ func TestDumpWrite_SucceedsToANewPath(t *testing.T) {
 	s := newBoundaryTestShell(t, Usecases{metadata: metadata, export: exporter})
 	s.files = defaultFileOps()
 
-	captureStderr(t, func() {
+	captureStderr(t, s, func() {
 		if err := s.commands.dumpCommand(context.Background(), s, []string{"users", dest}); err != nil {
 			t.Fatalf("dumpCommand: %v", err)
 		}

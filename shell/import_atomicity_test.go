@@ -179,7 +179,7 @@ func TestImportAtomicity_OneBrokenInputRollsBackTheWhole(t *testing.T) {
 				argv = append(argv, broken)
 				argv = append(argv, inputs[position.index:]...)
 
-				importErr := captureStderrString(t, func() error {
+				importErr := captureStderrString(t, s, func() error {
 					return s.commands.importCommand(ctx, s, argv)
 				})
 				if importErr == nil {
@@ -247,7 +247,7 @@ func TestImportAtomicity_ReadableWorkbookLeavesNoSheetRecord(t *testing.T) {
 
 	// The workbook comes first, so it is read before the failure. Its sheet
 	// record, its tables, and its baselines must all be rolled back with it.
-	importErr := captureStderrString(t, func() error {
+	importErr := captureStderrString(t, s, func() error {
 		return s.commands.importCommand(ctx, s, []string{workbook, broken})
 	})
 	if importErr == nil {
@@ -270,7 +270,7 @@ func TestImportAtomicity_ReadableWorkbookLeavesNoSheetRecord(t *testing.T) {
 
 	// And the same import without the broken file does record them, so the
 	// check above is not passing because nothing ever records anything.
-	if err := captureStderrString(t, func() error {
+	if err := captureStderrString(t, s, func() error {
 		return s.commands.importCommand(ctx, s, []string{workbook})
 	}); err != nil {
 		t.Fatalf("the workbook alone failed to import: %v", err)
@@ -299,7 +299,7 @@ func TestImportAtomicity_RetryAfterRepairMatchesACleanRun(t *testing.T) {
 	beta := writeGoodCSV(t, dir, "beta", "2")
 	broken := testutil.WriteCorruptFixture(t, dir, "middle", testutil.CorruptTruncatedZip)
 
-	failed := captureStderrString(t, func() error {
+	failed := captureStderrString(t, retried, func() error {
 		return retried.commands.importCommand(ctx, retried, []string{alpha, broken, beta})
 	})
 	if failed == nil {
@@ -413,7 +413,7 @@ func TestImportAtomicity_CollisionIsRefusedBeforeAnythingLoads(t *testing.T) {
 			inputs = append(inputs, writeGoodCSV(t, dir, "other", "3"))
 
 			before := captureSessionState(t, s)
-			importErr := captureStderrString(t, func() error {
+			importErr := captureStderrString(t, s, func() error {
 				return s.commands.importCommand(ctx, s, inputs)
 			})
 			if importErr == nil {
@@ -494,7 +494,7 @@ func TestImportAtomicity_DirectoryImportRollsBack(t *testing.T) {
 			broken := testutil.WriteCorruptFixture(t, dir, brokenName, testutil.CorruptTruncatedZip)
 
 			before := captureSessionState(t, s)
-			importErr := captureStderrString(t, func() error {
+			importErr := captureStderrString(t, s, func() error {
 				return s.commands.importCommand(ctx, s, []string{dir})
 			})
 			if importErr == nil {
@@ -510,7 +510,7 @@ func TestImportAtomicity_DirectoryImportRollsBack(t *testing.T) {
 			if err := os.Remove(broken); err != nil {
 				t.Fatal(err)
 			}
-			if err := captureStderrString(t, func() error {
+			if err := captureStderrString(t, s, func() error {
 				return s.commands.importCommand(ctx, s, []string{dir})
 			}); err != nil {
 				t.Fatalf("the repaired directory failed to import: %v", err)
@@ -544,9 +544,9 @@ func queryOne(t *testing.T, s *Shell, table string) string {
 
 // captureStderrString runs f with stderr swapped away, so an import's
 // diagnostics do not flood the test log, and returns f's error.
-func captureStderrString(t *testing.T, f func() error) error {
+func captureStderrString(t *testing.T, s *Shell, f func() error) error {
 	t.Helper()
 	var err error
-	captureStderr(t, func() { err = f() })
+	captureStderr(t, s, func() { err = f() })
 	return err
 }

@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 	"github.com/nao1215/sqly/internal/sqlname"
 )
@@ -43,9 +42,9 @@ func (c CommandList) schemaCommand(ctx context.Context, s *Shell, argv []string)
 
 	if isStructuredMode(s.state.mode.PrintMode) {
 		t := model.NewTable("schema", model.Header{schemaTableColumn, "schema"}, []model.Record{{tableName, createSQL}})
-		return t.Print(config.Stdout, s.state.mode.PrintMode)
+		return t.Print(s.stdout, s.state.mode.PrintMode)
 	}
-	fmt.Fprintln(config.Stdout, createSQL)
+	fmt.Fprintln(s.stdout, createSQL)
 	return nil
 }
 

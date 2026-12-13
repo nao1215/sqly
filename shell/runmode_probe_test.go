@@ -32,7 +32,7 @@ func TestProbeStdinClassifiesARedirectedFile(t *testing.T) {
 
 	t.Run("full", func(t *testing.T) {
 		t.Parallel()
-		s := &Shell{isTTY: func() bool { return false }, stdin: open(t, "SELECT 1;\n")}
+		s := &Shell{isTTY: func() bool { return false }, stdin: open(t, "SELECT 1;\n"), stdout: io.Discard, stderr: io.Discard}
 		if got := s.stdinKind(); got != stdinFile {
 			t.Errorf("stdinKind() = %v, want stdinFile", got)
 		}
@@ -43,7 +43,7 @@ func TestProbeStdinClassifiesARedirectedFile(t *testing.T) {
 	})
 	t.Run("empty", func(t *testing.T) {
 		t.Parallel()
-		s := &Shell{isTTY: func() bool { return false }, stdin: open(t, "")}
+		s := &Shell{isTTY: func() bool { return false }, stdin: open(t, ""), stdout: io.Discard, stderr: io.Discard}
 		if got := s.stdinKind(); got != stdinEmpty {
 			t.Errorf("stdinKind() = %v, want stdinEmpty", got)
 		}
@@ -52,7 +52,7 @@ func TestProbeStdinClassifiesARedirectedFile(t *testing.T) {
 		t.Parallel()
 		f := open(t, "SELECT 1;\n")
 		_ = f.Close()
-		s := &Shell{isTTY: func() bool { return false }, stdin: f}
+		s := &Shell{isTTY: func() bool { return false }, stdin: f, stdout: io.Discard, stderr: io.Discard}
 		if got := s.stdinKind(); got != stdinUnknown {
 			t.Errorf("stdinKind() = %v, want stdinUnknown", got)
 		}
@@ -152,7 +152,7 @@ func TestStdinPipeDrainedAnswersFalseWhenItCannotLook(t *testing.T) {
 
 	t.Run("not a descriptor", func(t *testing.T) {
 		t.Parallel()
-		s := &Shell{stdin: strings.NewReader("")}
+		s := &Shell{stdin: strings.NewReader(""), stdout: io.Discard, stderr: io.Discard}
 		if s.stdinPipeDrained() {
 			t.Error("stdinPipeDrained() = true for a reader that is not a file")
 		}
@@ -177,7 +177,7 @@ func TestStdinPipeDrainedAnswersFalseWhenItCannotLook(t *testing.T) {
 		}
 		t.Cleanup(func() { _ = r.Close() })
 		_ = w.Close()
-		s := &Shell{stdin: r}
+		s := &Shell{stdin: r, stdout: io.Discard, stderr: io.Discard}
 		if !s.stdinPipeDrained() {
 			t.Error("stdinPipeDrained() = false for a pipe closed with nothing in it")
 		}

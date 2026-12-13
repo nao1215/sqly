@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"io"
 	"maps"
 	"math/big"
 	"os"
@@ -14,7 +13,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nao1215/sqly/config"
 	"pgregory.net/rapid"
 )
 
@@ -26,14 +24,7 @@ import (
 // statement does: whatever order the statements run in, the cached schema must
 // equal a fresh read. Single-statement tests cannot cover this, because the
 // cache only goes wrong for some orders of otherwise correct statements.
-//
-// Not parallel: exec writes its result line to config.Stdout, which the test
-// swaps for io.Discard.
 func TestShellSchemaCacheStateMachine(t *testing.T) {
-	backup := config.Stdout
-	config.Stdout = io.Discard
-	t.Cleanup(func() { config.Stdout = backup })
-
 	rapid.Check(t, func(rt *rapid.T) {
 		s, cleanup, err := newShell(t, []string{"sqly"})
 		if err != nil {
@@ -166,12 +157,8 @@ func (m *schemaCacheMachine) checkHighlightNames(rt *rapid.T) {
 //
 // The re-read is the oracle: a save is correct when the file it leaves behind
 // loads back as the table that was saved, whatever edits and earlier saves came
-// before it. Not parallel, for the same reason as the schema cache test.
+// before it.
 func TestShellWriteBackStateMachine(t *testing.T) {
-	backupOut, backupErr := config.Stdout, config.Stderr
-	config.Stdout, config.Stderr = io.Discard, io.Discard
-	t.Cleanup(func() { config.Stdout, config.Stderr = backupOut, backupErr })
-
 	rapid.Check(t, func(rt *rapid.T) {
 		format := rapid.SampledFrom([]string{"csv", "tsv", "ltsv"}).Draw(rt, "format")
 		dir := t.TempDir()

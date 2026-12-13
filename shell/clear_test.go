@@ -3,19 +3,16 @@ package shell
 import (
 	"bytes"
 	"context"
+	"io"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // Test_clearCommand tests the clearCommand registration and metadata.
-//
-// Not parallel at the top level: the ANSI-output subtest swaps the package-global
-// config.Stdout, so running concurrently with other parallel package tests would
-// race. Keeping the parent serial confines that swap to the sequential phase.
 func Test_clearCommand(t *testing.T) {
+	t.Parallel()
+
 	t.Run("clear command is registered", func(t *testing.T) {
 		t.Parallel()
 
@@ -42,14 +39,11 @@ func Test_clearCommand(t *testing.T) {
 	t.Run("writes ANSI clear sequence to stdout in an interactive TTY session", func(t *testing.T) {
 		// Regression for: .clear must clear the screen in-process via ANSI
 		// escapes instead of shelling out to clear/cls.
+		t.Parallel()
 		c := NewCommands()
 
-		backup := config.Stdout
-		defer func() { config.Stdout = backup }()
 		var buf bytes.Buffer
-		config.Stdout = &buf
-
-		s := &Shell{isTTY: func() bool { return true }}
+		s := &Shell{isTTY: func() bool { return true }, stdout: &buf}
 		if err := c[".clear"].execute(context.Background(), s, []string{}); err != nil {
 			t.Fatalf("clear command returned error: %v", err)
 		}
@@ -61,14 +55,11 @@ func Test_clearCommand(t *testing.T) {
 	t.Run("emits nothing to stdout in non-TTY batch mode", func(t *testing.T) {
 		// Regression: in batch mode (piped stdin) stdout carries machine-readable
 		// payloads such as --output-format json/--output-format csv, so .clear must not inject ANSI escapes.
+		t.Parallel()
 		c := NewCommands()
 
-		backup := config.Stdout
-		defer func() { config.Stdout = backup }()
 		var buf bytes.Buffer
-		config.Stdout = &buf
-
-		s := &Shell{isTTY: func() bool { return false }}
+		s := &Shell{isTTY: func() bool { return false }, stdout: &buf}
 		if err := c[".clear"].execute(context.Background(), s, []string{}); err != nil {
 			t.Fatalf("clear command returned error: %v", err)
 		}
@@ -81,7 +72,7 @@ func Test_clearCommand(t *testing.T) {
 		t.Parallel()
 
 		c := NewCommands()
-		err := c[".clear"].execute(context.Background(), &Shell{}, []string{"extra"})
+		err := c[".clear"].execute(context.Background(), &Shell{stdout: io.Discard, stderr: io.Discard}, []string{"extra"})
 		if err == nil {
 			t.Fatal("expected error for extra argument, got nil")
 		}
@@ -102,7 +93,7 @@ func Test_clearCommand(t *testing.T) {
 		defer cancel()
 
 		// Call execute and verify it returns (may return error in CI, but shouldn't panic)
-		err := cmd.execute(ctx, &Shell{}, []string{})
+		err := cmd.execute(ctx, &Shell{stdout: io.Discard}, []string{})
 		// We don't assert err == nil because clear might fail in headless environments
 		// The important part is it doesn't panic and returns a valid error type if it fails
 		_ = err // Acknowledge we're not checking the error value

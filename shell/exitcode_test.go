@@ -297,10 +297,8 @@ func TestRun_StdinScriptReadObservesCancellation(t *testing.T) {
 	s.stdin = reader
 	s.isTTY = func() bool { return false }
 
-	backupOut, backupErr := config.Stdout, config.Stderr
 	var out, errOut strings.Builder
-	config.Stdout, config.Stderr = &out, &errOut
-	defer func() { config.Stdout, config.Stderr = backupOut, backupErr }()
+	s.stdout, s.stderr = &out, &errOut
 
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
@@ -408,9 +406,7 @@ func TestDotCommandUsageErrorsAreUsageErrors(t *testing.T) {
 			}
 			defer cleanup()
 
-			backup := config.Stderr
-			config.Stderr = &strings.Builder{}
-			defer func() { config.Stderr = backup }()
+			shell.stderr = &strings.Builder{}
 
 			err = tt.run(shell.commands, shell, tt.argv)
 			if err == nil {

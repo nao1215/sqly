@@ -186,7 +186,7 @@ func TestOptionApplicability_RejectionHappensBeforeTheImport(t *testing.T) {
 	}
 	defer cleanup()
 	shell.isTTY = func() bool { return false }
-	silenceStderr(t)
+	silenceStderr(t, shell)
 
 	if runErr := shell.Run(context.Background()); runErr == nil {
 		t.Fatal("Run succeeded although --row-mismatch applies to no input")

@@ -65,7 +65,7 @@ func runShellCapturingStdout(t *testing.T, server *countingRemoteServer, stdin s
 	}
 
 	var runErr error
-	out := captureStdout(t, func() {
+	out := captureStdout(t, shell, func() {
 		runErr = shell.Run(context.Background())
 	})
 	return out, runErr
@@ -188,7 +188,7 @@ func TestRemote_MixedLocalAndRemoteIsRefusedWholesale(t *testing.T) {
 	shell.isTTY = func() bool { return false }
 
 	var runErr error
-	stdout := captureStdout(t, func() {
+	stdout := captureStdout(t, shell, func() {
 		runErr = shell.Run(context.Background())
 	})
 	assertRemoteDenied(t, server, stdout, runErr)

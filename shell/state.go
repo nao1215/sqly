@@ -40,7 +40,7 @@ func newState(arg *config.Arg) (*state, error) {
 	}
 	return &state{
 		cwd:                 dir,
-		mode:                newMode(config.Stdout, arg.Output.Mode),
+		mode:                newMode(arg.Output.Mode),
 		rowMismatch:         arg.RowMismatch,
 		importEncoding:      importEncoding,
 		includeHiddenSheets: arg.IncludeHiddenSheets,
@@ -83,16 +83,12 @@ func abbreviateHome(cwd, home string) string {
 
 // mode is output mode.
 type mode struct {
-	w io.Writer
 	model.PrintMode
 }
 
 // newMode returns mode.
-func newMode(w io.Writer, m model.PrintMode) *mode {
-	return &mode{
-		w:         w,
-		PrintMode: m,
-	}
+func newMode(m model.PrintMode) *mode {
+	return &mode{PrintMode: m}
 }
 
 // changeOutputModeIfNeeded change output mode.
@@ -102,7 +98,7 @@ func newMode(w io.Writer, m model.PrintMode) *mode {
 // `.mode json`/`.mode jsonl` switch is followed by machine-readable output on
 // stdout, so a banner there would corrupt it; keeping the status message on
 // stderr preserves stdout purity for every mode.
-func (m *mode) changeOutputModeIfNeeded(modeName string) error {
+func (m *mode) changeOutputModeIfNeeded(stderr io.Writer, modeName string) error {
 	// Resolve the requested name before mutating anything, so an invalid name
 	// leaves the current mode untouched. The name is resolved the same way
 	// --output-format resolves its value, so the two flags of one setting cannot
@@ -124,7 +120,7 @@ func (m *mode) changeOutputModeIfNeeded(modeName string) error {
 
 	// The banner names the mode, not the string that was typed, so it reads the
 	// same however the user spelled it.
-	fmt.Fprintf(config.Stderr, "Change output mode from %s to %s%s\n",
+	fmt.Fprintf(stderr, "Change output mode from %s to %s%s\n",
 		m.String(), target, modeBannerSuffix(target))
 	m.PrintMode = target
 	return nil

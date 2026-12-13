@@ -7,8 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // lsCommand list files and directories.
@@ -20,7 +18,7 @@ import (
 // binaries differ per platform (ls -l vs dir /q) and produce inconsistent
 // output. Entries are sorted by name and directories carry a trailing "/" so
 // the result is deterministic across supported operating systems.
-func (c CommandList) lsCommand(_ context.Context, _ *Shell, argv []string) error {
+func (c CommandList) lsCommand(_ context.Context, s *Shell, argv []string) error {
 	if len(argv) > 1 {
 		return &invocationError{Err: errors.New(".ls takes at most one path\n[Usage]\n  .ls [DIRECTORY]")}
 	}
@@ -43,7 +41,7 @@ func (c CommandList) lsCommand(_ context.Context, _ *Shell, argv []string) error
 
 	// A non-directory argument lists just that entry, mirroring `ls FILE`.
 	if !info.IsDir() {
-		fmt.Fprintln(config.Stdout, filepath.Base(path))
+		fmt.Fprintln(s.stdout, filepath.Base(path))
 		return nil
 	}
 
@@ -61,7 +59,7 @@ func (c CommandList) lsCommand(_ context.Context, _ *Shell, argv []string) error
 	}
 	slices.Sort(names)
 	for _, name := range names {
-		fmt.Fprintln(config.Stdout, name)
+		fmt.Fprintln(s.stdout, name)
 	}
 	return nil
 }

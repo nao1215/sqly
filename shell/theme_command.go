@@ -16,7 +16,7 @@ import (
 // wanted forever, which a flag would ask for on every run.
 func (c CommandList) themeCommand(_ context.Context, s *Shell, argv []string) error {
 	if len(argv) == 0 {
-		printSessionSetting(settingTheme, s.themeName(), strings.Join(themeNames(), ", "))
+		s.printSessionSetting(settingTheme, s.themeName(), strings.Join(themeNames(), ", "))
 		return nil
 	}
 	if len(argv) > 1 {
@@ -28,13 +28,13 @@ func (c CommandList) themeCommand(_ context.Context, s *Shell, argv []string) er
 		return &invocationError{Err: fmt.Errorf("unknown theme %q (available: %s)", argv[0], strings.Join(themeNames(), ", "))}
 	}
 	s.setTheme(theme)
-	fmt.Fprintf(config.Stderr, "theme set to %s\n", theme.name)
+	fmt.Fprintf(s.stderr, "theme set to %s\n", theme.name)
 
 	// Saving is best effort. A theme that cannot be remembered is still a theme
 	// for this session, and losing the shell over a read-only config directory
 	// would be a poor trade for a color.
 	if err := s.saveTheme(theme.name); err != nil {
-		fmt.Fprintf(config.Stderr, "warning: the theme applies to this session but could not be saved (%v)\n", err)
+		fmt.Fprintf(s.stderr, "warning: the theme applies to this session but could not be saved (%v)\n", err)
 	}
 	return nil
 }

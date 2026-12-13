@@ -5,11 +5,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"sync"
 	"syscall"
 
+	"github.com/mattn/go-colorable"
 	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/di"
 	"github.com/nao1215/sqly/shell"
@@ -20,9 +22,14 @@ import (
 var osExit = os.Exit
 
 // main is entry point for sqly command.
+//
+// The colorable writers pass ANSI escape sequences through on Unix and
+// translate them to console calls on a Windows console that does not
+// understand them. They are made here, once, and handed down, so nothing below
+// main reaches for a process-wide writer.
 func main() {
 	config.InitSQLite3()
-	osExit(run(os.Args))
+	osExit(run(os.Args, colorable.NewColorableStdout(), colorable.NewColorableStderr()))
 }
 
 // signalTrap is the record of which signal stopped a run.
@@ -63,7 +70,7 @@ func (t *signalTrap) signal() os.Signal {
 // 130 for SIGINT, 143 for SIGTERM. The interactive shell is unaffected by
 // either: the prompt puts the terminal in raw mode, where Ctrl-C arrives as a
 // keystroke and no signal is delivered at all.
-func run(args []string) int {
+func run(args []string, stdout, stderr io.Writer) int {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -107,16 +114,16 @@ func run(args []string) int {
 		}
 	}()
 
-	sqlyShell, cleanup, err := di.NewShell(args)
+	sqlyShell, cleanup, err := di.NewShell(args, stdout, stderr)
 	if err != nil {
-		fmt.Fprintln(config.Stderr, startupErrorMessage(err))
+		fmt.Fprintln(stderr, startupErrorMessage(err))
 		return shell.ExitCode(err)
 	}
 	defer cleanup()
 
 	runErr := sqlyShell.Run(ctx)
 	if runErr != nil {
-		fmt.Fprintf(config.Stderr, "%v\n", runErr)
+		fmt.Fprintf(stderr, "%v\n", runErr)
 	}
 	// A run a signal stopped exits with that signal's code whatever the failing
 	// statement called the error — including when the statement managed to finish

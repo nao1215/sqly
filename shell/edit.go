@@ -4,12 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // editorEnvVars are the environment variables that name the editor, in the
@@ -58,7 +57,7 @@ func (s *Shell) runEditor(ctx context.Context, seed string) (string, error) {
 		return "", err
 	}
 
-	path, cleanup, err := writeEditedFile(seed)
+	path, cleanup, err := writeEditedFile(seed, s.stderr)
 	if err != nil {
 		return "", err
 	}
@@ -102,14 +101,14 @@ func (s *Shell) editorCommand() ([]string, error) {
 // own, which is what goes at the end: an editor that saves through a temp file
 // or leaves a swap file behind puts it beside ours, and a directory takes them
 // all with it.
-func writeEditedFile(seed string) (path string, cleanup func(), err error) {
+func writeEditedFile(seed string, stderr io.Writer) (path string, cleanup func(), err error) {
 	dir, err := os.MkdirTemp("", "sqly-edit")
 	if err != nil {
 		return "", nil, fmt.Errorf("failed to make a place for the editor to write: %w", err)
 	}
 	cleanup = func() {
 		if err := os.RemoveAll(dir); err != nil {
-			fmt.Fprintf(config.Stderr, "warning: failed to remove the edit scratch directory %s: %v\n", dir, err)
+			fmt.Fprintf(stderr, "warning: failed to remove the edit scratch directory %s: %v\n", dir, err)
 		}
 	}
 

@@ -3,13 +3,12 @@ package shell
 import (
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
-
-	"github.com/nao1215/sqly/config"
 )
 
 // A write-back covering several files is all-or-nothing, and the interesting
@@ -46,13 +45,11 @@ func markChanged(t *testing.T, s *Shell, tables ...string) {
 	}
 }
 
-// silenceStderr redirects the status stream for the duration of a test, so a
-// save's confirmations do not pollute the test log.
-func silenceStderr(t *testing.T) {
+// silenceStderr discards the shell's status stream, so a save's confirmations
+// do not pollute the test log.
+func silenceStderr(t *testing.T, s *Shell) {
 	t.Helper()
-	backup := config.Stderr
-	config.Stderr = &strings.Builder{}
-	t.Cleanup(func() { config.Stderr = backup })
+	s.stderr = io.Discard
 }
 
 // leftoverFiles returns the names in dir that are not in expected. Staging files
@@ -106,7 +103,7 @@ func TestWriteBack_SerializeFailureLeavesEverySourceUntouched(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, first, second)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "people", "places")
 
 	// The second staging file cannot be created; the first already exists.
@@ -150,7 +147,7 @@ func TestWriteBack_BackupFailureStopsBeforeAnyCommit(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, src)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "people")
 
 	ops := defaultFileOps()
@@ -179,7 +176,7 @@ func TestWriteBack_ChmodFailureStopsTheCommit(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, src)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "people")
 
 	ops := defaultFileOps()
@@ -208,7 +205,7 @@ func TestWriteBack_RollbackFailureIsReportedWithTheCause(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, first, second)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "people", "places")
 
 	ops := defaultFileOps()
@@ -264,7 +261,7 @@ func TestWriteBack_CommitFailureRestoresTheCommittedFiles(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, first, second)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "people", "places")
 
 	targets, err := shell.planWriteBack(context.Background(), "", true)
@@ -315,7 +312,7 @@ func TestWriteBack_InPlacePreservesSourcePermissions(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, src)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "shared")
 
 	if err := shell.writeBack(context.Background(), "", false); err != nil {
@@ -344,7 +341,7 @@ func TestWriteBack_DuplicateInputPathWritesOnce(t *testing.T) {
 
 	shell, cleanup := writeBackShell(t, src, src)
 	defer cleanup()
-	silenceStderr(t)
+	silenceStderr(t, shell)
 	markChanged(t, shell, "twice")
 
 	targets, err := shell.planWriteBack(context.Background(), "", true)
@@ -393,7 +390,7 @@ func TestRollbackCommitted_ReportsWhatItCouldNotRestore(t *testing.T) {
 	dest := filepath.Join(dir, "gone.csv")
 
 	// A backup path that does not exist makes the restore fail.
-	err := (&Shell{}).rollbackCommitted([]stagedWrite{{
+	err := (&Shell{stdout: io.Discard, stderr: io.Discard}).rollbackCommitted([]stagedWrite{{
 		target: writeTarget{dest: dest},
 		backup: filepath.Join(dir, "missing.bak"),
 	}})

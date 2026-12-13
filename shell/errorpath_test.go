@@ -52,9 +52,7 @@ func TestHelperCommandsAgreeOnAMissingTable(t *testing.T) {
 			defer cleanup()
 			t.Chdir(t.TempDir())
 
-			backup := config.Stderr
-			config.Stderr = &strings.Builder{}
-			defer func() { config.Stderr = backup }()
+			shell.stderr = &strings.Builder{}
 
 			err = tt.run(shell.commands, shell, tt.argv)
 			if err == nil {

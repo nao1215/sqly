@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -25,7 +26,7 @@ func TestMain(m *testing.M) {
 func TestNewShell_BuildsAShellAndACleanup(t *testing.T) {
 	historyPath := isolate(t)
 
-	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--version"})
+	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--version"}, io.Discard, io.Discard)
 	if err != nil {
 		t.Fatalf("NewShell: %v", err)
 	}
@@ -56,7 +57,7 @@ func TestNewShell_RejectsABadCommandLine(t *testing.T) {
 		{name: "no argv at all", args: nil},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			sqlyShell, cleanup, err := NewShell(tt.args)
+			sqlyShell, cleanup, err := NewShell(tt.args, io.Discard, io.Discard)
 			if err == nil {
 				if cleanup != nil {
 					cleanup()
@@ -72,7 +73,7 @@ func TestNewShell_RejectsABadCommandLine(t *testing.T) {
 
 	// An unknown flag is a bad invocation rather than a startup failure, and
 	// main.go prints and exits differently for the two.
-	_, _, err := NewShell([]string{"sqly", "--no-such-flag"})
+	_, _, err := NewShell([]string{"sqly", "--no-such-flag"}, io.Discard, io.Discard)
 	var argErr *config.ArgError
 	if !errors.As(err, &argErr) {
 		t.Errorf("error %v is not a *config.ArgError; main.go would prefix it as a startup failure", err)
@@ -92,9 +93,9 @@ func TestNewShell_ImportsIntoTheDatabaseItQueries(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	stdout := captureStdout(t)
+	var stdout bytes.Buffer
 
-	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--sql", "SELECT name FROM user", csvPath})
+	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--sql", "SELECT name FROM user", csvPath}, &stdout, io.Discard)
 	if err != nil {
 		t.Fatalf("NewShell: %v", err)
 	}
@@ -106,6 +107,46 @@ func TestNewShell_ImportsIntoTheDatabaseItQueries(t *testing.T) {
 	if got := stdout.String(); !strings.Contains(got, "gopher") {
 		t.Errorf("query output %q does not contain the imported row; the importer and the query are not looking at the same database", got)
 	}
+}
+
+// TestNewShell_WritesToTheWritersItIsGiven checks the two writers reach the
+// shell and are not crossed: a query's rows go to stdout and a failing
+// statement's report goes to stderr, with neither leaking into the other.
+func TestNewShell_WritesToTheWritersItIsGiven(t *testing.T) {
+	isolate(t)
+
+	dir := t.TempDir()
+	csvPath := filepath.Join(dir, "user.csv")
+	if err := os.WriteFile(csvPath, []byte("id,name\n1,gopher\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var stdout, stderr bytes.Buffer
+	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--sql-file", writeSQL(t, dir, "SELECT name FROM user;\nSELECT * FROM no_such_table;\n"), csvPath}, &stdout, &stderr)
+	if err != nil {
+		t.Fatalf("NewShell: %v", err)
+	}
+	defer cleanup()
+
+	if err := sqlyShell.Run(context.Background()); err == nil {
+		t.Fatal("a script with a failing statement succeeded")
+	}
+	if got := stdout.String(); !strings.Contains(got, "gopher") || strings.Contains(got, "no_such_table") {
+		t.Errorf("stdout = %q, want the query's rows and nothing about the failure", got)
+	}
+	if got := stderr.String(); !strings.Contains(got, "no_such_table") || strings.Contains(got, "gopher") {
+		t.Errorf("stderr = %q, want the failure and none of the rows", got)
+	}
+}
+
+// writeSQL writes a SQL file into dir and returns its path.
+func writeSQL(t *testing.T, dir, sql string) string {
+	t.Helper()
+	path := filepath.Join(dir, "script.sql")
+	if err := os.WriteFile(path, []byte(sql), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
 }
 
 // TestNewShell_StartsTheInspectAndBatchEntryPoints covers the other two ways in.
@@ -130,9 +171,9 @@ func TestNewShell_StartsTheInspectAndBatchEntryPoints(t *testing.T) {
 		{name: "help", args: []string{"sqly", "--help"}, want: "sqly"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			stdout := captureStdout(t)
+			var stdout bytes.Buffer
 
-			sqlyShell, cleanup, err := NewShell(tt.args)
+			sqlyShell, cleanup, err := NewShell(tt.args, &stdout, io.Discard)
 			if err != nil {
 				t.Fatalf("NewShell(%q): %v", tt.args, err)
 			}
@@ -160,9 +201,8 @@ func TestNewShell_HistoryIsAFileBesideTheSession(t *testing.T) {
 	if err := os.WriteFile(csvPath, []byte("id,name\n1,gopher\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	captureStdout(t)
 
-	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--sql", "SELECT name FROM user", csvPath})
+	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--sql", "SELECT name FROM user", csvPath}, io.Discard, io.Discard)
 	if err != nil {
 		t.Fatalf("NewShell: %v", err)
 	}
@@ -198,7 +238,7 @@ func TestNewShell_NothingIsOpenWhenTheSessionDatabaseFails(t *testing.T) {
 		return nil, nil, wantErr
 	}
 
-	if _, _, err := NewShell([]string{"sqly", "--version"}); !errors.Is(err, wantErr) {
+	if _, _, err := NewShell([]string{"sqly", "--version"}, io.Discard, io.Discard); !errors.Is(err, wantErr) {
 		t.Fatalf("error = %v, want %v", err, wantErr)
 	}
 	if got := released.names(); len(got) != 0 {
@@ -215,7 +255,7 @@ func TestNewShell_SuccessCleanupReleasesEverythingOnce(t *testing.T) {
 
 	released := recordReleases(t)
 
-	_, cleanup, err := NewShell([]string{"sqly", "--version"})
+	_, cleanup, err := NewShell([]string{"sqly", "--version"}, io.Discard, io.Discard)
 	if err != nil {
 		t.Fatalf("NewShell: %v", err)
 	}
@@ -237,11 +277,11 @@ func TestNewShell_ReleasesTheSessionWhenTheShellFails(t *testing.T) {
 
 	released := recordReleases(t)
 	wantErr := errors.New("shell refused to start")
-	newSqlyShell = func(*config.Arg, *config.Config, shell.CommandList, shell.Usecases) (*shell.Shell, error) {
+	newSqlyShell = func(*config.Arg, *config.Config, shell.CommandList, shell.Usecases, io.Writer, io.Writer) (*shell.Shell, error) {
 		return nil, wantErr
 	}
 
-	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--version"})
+	sqlyShell, cleanup, err := NewShell([]string{"sqly", "--version"}, io.Discard, io.Discard)
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("error = %v, want %v", err, wantErr)
 	}
@@ -300,15 +340,4 @@ func isolate(t *testing.T) string {
 	t.Setenv("SQLY_HISTORY_PATH", historyPath)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(dir, "config"))
 	return historyPath
-}
-
-// captureStdout redirects the writer the shell prints through for one test.
-func captureStdout(t *testing.T) *bytes.Buffer {
-	t.Helper()
-
-	orig := config.Stdout
-	buf := &bytes.Buffer{}
-	config.Stdout = buf
-	t.Cleanup(func() { config.Stdout = orig })
-	return buf
 }

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/domain/model"
 )
 
@@ -30,7 +29,7 @@ func (c CommandList) describeCommand(ctx context.Context, s *Shell, argv []strin
 	if cols.RowCount() == 0 {
 		return fmt.Errorf("no such table: %s", tableName)
 	}
-	return cols.Print(config.Stdout, s.state.mode.PrintMode)
+	return cols.Print(s.stdout, s.state.mode.PrintMode)
 }
 
 // tableColumns returns the column metadata of a table via PRAGMA table_info.

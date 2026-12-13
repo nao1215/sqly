@@ -44,7 +44,7 @@ func runInspectRaw(t *testing.T, args []string) string {
 	}
 	defer cleanup()
 
-	return captureStdout(t, func() {
+	return captureStdout(t, shell, func() {
 		if err := shell.Run(context.Background()); err != nil {
 			t.Fatalf("Run: %v", err)
 		}
@@ -69,7 +69,7 @@ func runInspectJSON(t *testing.T, args []string) inspectReportForTest {
 	}
 	defer cleanup()
 
-	out := captureStdout(t, func() {
+	out := captureStdout(t, shell, func() {
 		if err := shell.Run(context.Background()); err != nil {
 			t.Fatalf("Run: %v", err)
 		}
@@ -178,7 +178,7 @@ func TestInspect_RejectsAnExplicitDialect(t *testing.T) {
 	defer cleanup()
 
 	var runErr error
-	stdout := captureStdout(t, func() { runErr = shell.Run(context.Background()) })
+	stdout := captureStdout(t, shell, func() { runErr = shell.Run(context.Background()) })
 	if runErr == nil {
 		t.Fatal("--inspect --dialect mysql was accepted, want a usage error")
 	}
@@ -328,8 +328,8 @@ func TestReportOnly_DirectoryImportQuietOnStderr(t *testing.T) {
 		}
 		defer cleanup()
 		shell.isTTY = func() bool { return false }
-		return captureStderr(t, func() {
-			_ = captureStdout(t, func() {
+		return captureStderr(t, shell, func() {
+			_ = captureStdout(t, shell, func() {
 				if err := shell.Run(context.Background()); err != nil {
 					t.Fatalf("Run: %v", err)
 				}

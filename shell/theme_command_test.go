@@ -25,13 +25,10 @@ func newThemeShell(t *testing.T) *Shell {
 // TestThemeCommandSetsAndSaves covers what the command is for: the session
 // changes, and the next one opens the same way.
 func TestThemeCommandSetsAndSaves(t *testing.T) {
-	// Serial: replaces config.Stderr, which is a package-level writer.
 	s := newThemeShell(t)
 
-	backup := config.Stderr
-	defer func() { config.Stderr = backup }()
 	var stderr bytes.Buffer
-	config.Stderr = &stderr
+	s.stderr = &stderr
 
 	if err := s.commands.themeCommand(context.Background(), s, []string{"dracula"}); err != nil {
 		t.Fatalf(".theme dracula: %v", err)
@@ -54,13 +51,10 @@ func TestThemeCommandSetsAndSaves(t *testing.T) {
 
 // TestThemeCommandWithoutArgumentsReports covers asking rather than telling.
 func TestThemeCommandWithoutArgumentsReports(t *testing.T) {
-	// Serial: replaces config.Stderr.
 	s := newThemeShell(t)
 
-	backup := config.Stderr
-	defer func() { config.Stderr = backup }()
 	var stderr bytes.Buffer
-	config.Stderr = &stderr
+	s.stderr = &stderr
 
 	if err := s.commands.themeCommand(context.Background(), s, nil); err != nil {
 		t.Fatalf(".theme: %v", err)
@@ -142,7 +136,6 @@ func TestThemeFromSettings(t *testing.T) {
 // cannot be written. The theme still applies to this session, because losing
 // the shell over a color would be a poor trade.
 func TestThemeSurvivesAnUnwritableSettingsFile(t *testing.T) {
-	// Serial: replaces config.Stderr.
 	s := newThemeShell(t)
 	// A path whose parent is a file, so creating the directory fails.
 	blocker := filepath.Join(t.TempDir(), "not-a-dir")
@@ -151,10 +144,8 @@ func TestThemeSurvivesAnUnwritableSettingsFile(t *testing.T) {
 	}
 	s.config = &config.Config{SettingsPath: filepath.Join(blocker, "settings.json")}
 
-	backup := config.Stderr
-	defer func() { config.Stderr = backup }()
 	var stderr bytes.Buffer
-	config.Stderr = &stderr
+	s.stderr = &stderr
 
 	if err := s.commands.themeCommand(context.Background(), s, []string{"nord"}); err != nil {
 		t.Fatalf(".theme nord returned %v, want the session to carry on", err)

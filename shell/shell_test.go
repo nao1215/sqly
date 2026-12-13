@@ -38,7 +38,7 @@ func TestShellRun(t *testing.T) {
 		}
 		defer cleanup()
 
-		got := getStdoutForRunFunc(t, shell.Run)
+		got := getStdoutForRunFunc(t, shell, shell.Run)
 		assertShellFixture(t, "version.golden", got)
 	})
 
@@ -53,12 +53,10 @@ func TestShellRun(t *testing.T) {
 		defer cleanup()
 		shell.httpClient = server.Client()
 
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
 		var stderr bytes.Buffer
-		config.Stderr = &stderr
+		shell.stderr = &stderr
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "booker12") {
 			t.Fatalf("stdout = %q, want downloaded table query result", got)
 		}
@@ -80,7 +78,7 @@ func TestShellRun(t *testing.T) {
 		}
 		defer cleanup()
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "太郎") {
 			t.Fatalf("stdout = %q, want Shift-JIS decoded result", got)
 		}
@@ -97,7 +95,7 @@ func TestShellRun(t *testing.T) {
 		}
 		defer cleanup()
 
-		got := getStdoutForRunFunc(t, shell.Run)
+		got := getStdoutForRunFunc(t, shell, shell.Run)
 		assertShellFixture(t, "help.golden", got)
 	})
 
@@ -112,7 +110,7 @@ func TestShellRun(t *testing.T) {
 		}
 		defer cleanup()
 
-		got := getStdoutForRunFunc(t, shell.Run)
+		got := getStdoutForRunFunc(t, shell, shell.Run)
 		assertShellFixture(t, "select_asc_limit5_table.golden", got)
 	})
 
@@ -150,7 +148,7 @@ func TestShell_printWelcomeMessage(t *testing.T) {
 		}
 		defer cleanup()
 
-		got := getStdout(t, shell.printWelcomeMessage)
+		got := getStdout(t, shell, shell.printWelcomeMessage)
 		assertShellFixture(t, "welcome.golden", got)
 	})
 }
@@ -183,7 +181,7 @@ func TestShellExec(t *testing.T) {
 		if err := shell.commands.importCommand(context.Background(), shell, []string{filepath.Join("testdata", "actor.csv")}); err != nil {
 			t.Fatal(err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".tables")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -198,7 +196,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdOutput(t, shell.exec, ".tables")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -213,7 +211,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdErrOutput(t, shell.exec, ".mode table")
+		got, err := getExecStdErrOutput(t, shell, shell.exec, ".mode table")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -232,7 +230,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdErrOutput(t, shell.exec, ".mode csv")
+		got, err := getExecStdErrOutput(t, shell, shell.exec, ".mode csv")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -256,7 +254,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdErrOutput(t, shell.exec, ".mode CSV")
+		got, err := getExecStdErrOutput(t, shell, shell.exec, ".mode CSV")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -275,7 +273,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdErrOutput(t, shell.exec, ".mode markdown")
+		got, err := getExecStdErrOutput(t, shell, shell.exec, ".mode markdown")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -294,7 +292,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdErrOutput(t, shell.exec, ".mode tsv")
+		got, err := getExecStdErrOutput(t, shell, shell.exec, ".mode tsv")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -313,7 +311,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdErrOutput(t, shell.exec, ".mode ltsv")
+		got, err := getExecStdErrOutput(t, shell, shell.exec, ".mode ltsv")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -361,7 +359,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdOutput(t, shell.exec, ".mode table")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".mode table")
 		if err != nil {
 			t.Fatalf("selecting the current mode returned %v, want nil", err)
 		}
@@ -380,7 +378,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".mode not_exist_mode")
+		_, err = getExecStdOutput(t, shell, shell.exec, ".mode not_exist_mode")
 		if !strings.Contains(err.Error(), `invalid output mode "not_exist_mode"`) {
 			t.Fatal(err)
 		}
@@ -395,7 +393,7 @@ func TestShellExec(t *testing.T) {
 
 		// Asking is not a mistake: .mode alone reports the mode in effect and
 		// succeeds, the way .dialect and .row-mismatch do.
-		stderr := captureStderr(t, func() {
+		stderr := captureStderr(t, shell, func() {
 			if err := shell.exec(context.Background(), ".mode"); err != nil {
 				t.Fatalf(".mode without a mode name = %v, want the current mode", err)
 			}
@@ -412,7 +410,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdOutput(t, shell.exec, ".help")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".help")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -427,7 +425,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		got, err := getExecStdOutput(t, shell.exec, ".help")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".help")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -468,12 +466,12 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".import "+filepath.Join("testdata", "sample.csv"))
+		_, err = getExecStdOutput(t, shell, shell.exec, ".import "+filepath.Join("testdata", "sample.csv"))
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		got, err := getExecStdOutput(t, shell.exec, "SELECT * FROM sample")
+		got, err := getExecStdOutput(t, shell, shell.exec, "SELECT * FROM sample")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -488,12 +486,12 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".import "+filepath.Join("testdata", "sample.tsv"))
+		_, err = getExecStdOutput(t, shell, shell.exec, ".import "+filepath.Join("testdata", "sample.tsv"))
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		got, err := getExecStdOutput(t, shell.exec, "SELECT * FROM sample")
+		got, err := getExecStdOutput(t, shell, shell.exec, "SELECT * FROM sample")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -508,12 +506,12 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".import "+filepath.Join("testdata", "sample.ltsv"))
+		_, err = getExecStdOutput(t, shell, shell.exec, ".import "+filepath.Join("testdata", "sample.ltsv"))
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		got, err := getExecStdOutput(t, shell.exec, "SELECT id, first_name, last_name, phone_number, email, url, age, birth_day, password FROM sample")
+		got, err := getExecStdOutput(t, shell, shell.exec, "SELECT id, first_name, last_name, phone_number, email, url, age, birth_day, password FROM sample")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -545,7 +543,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".import "+filepath.Join("testdata", "sample.not_support"))
+		_, err = getExecStdOutput(t, shell, shell.exec, ".import "+filepath.Join("testdata", "sample.not_support"))
 		if err == nil {
 			t.Fatal("expect cause error, however import command return nil")
 		}
@@ -564,7 +562,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.csv")
-		_, err = getExecStdOutput(t, shell.exec, ".dump sample "+file)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".dump sample "+file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -589,7 +587,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.csv")
-		_, err = getExecStdOutput(t, shell.exec, ".dump sample "+file)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".dump sample "+file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -614,7 +612,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.tsv")
-		_, err = getExecStdOutput(t, shell.exec, ".dump sample "+file)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".dump sample "+file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -639,7 +637,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.ltsv")
-		_, err = getExecStdOutput(t, shell.exec, ".dump sample "+file)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".dump sample "+file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -664,7 +662,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.md")
-		_, err = getExecStdOutput(t, shell.exec, ".dump sample "+file)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".dump sample "+file)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -705,7 +703,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, got := getExecStdOutput(t, shell.exec, ".dump not_exist_table dummy.csv")
+		_, got := getExecStdOutput(t, shell, shell.exec, ".dump not_exist_table dummy.csv")
 		if got == nil {
 			t.Fatal("execute .dump with bad argument(=not exist table name), however return nil")
 		}
@@ -725,7 +723,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.csv")
-		_, err = getExecStdOutput(t, shell.exec, ".dump ppd_debit_entries "+file)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".dump ppd_debit_entries "+file)
 		if err != nil {
 			t.Fatalf("dump ACH table to CSV should succeed, got: %v", err)
 		}
@@ -743,7 +741,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.ach")
-		_, got := getExecStdOutput(t, shell.exec, ".dump ppd_debit_entries "+file)
+		_, got := getExecStdOutput(t, shell, shell.exec, ".dump ppd_debit_entries "+file)
 		if got == nil {
 			t.Fatal("expected error when dumping to .ach format, got nil")
 		}
@@ -764,7 +762,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		file := filepath.Join(t.TempDir(), "dump.fed")
-		_, got := getExecStdOutput(t, shell.exec, ".dump customer_transfer_message "+file)
+		_, got := getExecStdOutput(t, shell, shell.exec, ".dump customer_transfer_message "+file)
 		if got == nil {
 			t.Fatal("expected error when dumping to .fed format, got nil")
 		}
@@ -792,7 +790,7 @@ func TestShellExec(t *testing.T) {
 		}
 
 		outFile := filepath.Join(tmpDir, "dump.csv")
-		_, err = getExecStdOutput(t, shell.exec, ".dump sales_entries "+outFile)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".dump sales_entries "+outFile)
 		if err != nil {
 			t.Fatalf("dump of CSV-origin table with _entries suffix should succeed, got: %v", err)
 		}
@@ -809,7 +807,7 @@ func TestShellExec(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, `SELECT * FROM "ppd_debit_entries"`)
+		_, err = getExecStdOutput(t, shell, shell.exec, `SELECT * FROM "ppd_debit_entries"`)
 		if err != nil {
 			t.Fatalf("query ACH entries table failed: %v", err)
 		}
@@ -826,7 +824,7 @@ func TestShellExec(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, `SELECT * FROM "customer_transfer_message"`)
+		_, err = getExecStdOutput(t, shell, shell.exec, `SELECT * FROM "customer_transfer_message"`)
 		if err != nil {
 			t.Fatalf("query Fedwire message table failed: %v", err)
 		}
@@ -842,7 +840,7 @@ func TestShellExec(t *testing.T) {
 		if err := shell.commands.importCommand(context.Background(), shell, []string{filepath.Join("testdata", "actor.csv")}); err != nil {
 			t.Fatal(err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, "SELECT actor, printf('%.2f', total_gross) as total_gross, number_of_movies, printf('%.2f', average_per_movie) as average_per_movie, best_movie, printf('%.2f', gross) as gross FROM actor ORDER BY actor ASC LIMIT 5")
+		got, err := getExecStdOutput(t, shell, shell.exec, "SELECT actor, printf('%.2f', total_gross) as total_gross, number_of_movies, printf('%.2f', average_per_movie) as average_per_movie, best_movie, printf('%.2f', gross) as gross FROM actor ORDER BY actor ASC LIMIT 5")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -857,7 +855,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, "bad argument")
+		_, err = getExecStdOutput(t, shell, shell.exec, "bad argument")
 		if err == nil {
 			t.Errorf("expect error, however execute sql result is nil")
 		}
@@ -872,7 +870,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".bad argument")
+		_, err = getExecStdOutput(t, shell, shell.exec, ".bad argument")
 		if err == nil {
 			t.Errorf("expect error, however execute sql result is nil")
 		}
@@ -895,16 +893,16 @@ func TestShellExec(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, ".import "+tmpDir)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".import "+tmpDir)
 		if err != nil {
 			t.Fatalf("directory import failed: %v", err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, "SELECT * FROM a")
+		_, err = getExecStdOutput(t, shell, shell.exec, "SELECT * FROM a")
 		if err != nil {
 			t.Fatalf("query table a failed: %v", err)
 		}
-		_, err = getExecStdOutput(t, shell.exec, "SELECT * FROM b")
+		_, err = getExecStdOutput(t, shell, shell.exec, "SELECT * FROM b")
 		if err != nil {
 			t.Fatalf("query table b failed: %v", err)
 		}
@@ -918,7 +916,7 @@ func TestShellExec(t *testing.T) {
 		defer cleanup()
 
 		tmpDir := t.TempDir()
-		_, err = getExecStdOutput(t, shell.exec, ".import "+tmpDir)
+		_, err = getExecStdOutput(t, shell, shell.exec, ".import "+tmpDir)
 		if err == nil {
 			t.Fatal("expected error for empty directory import")
 		}
@@ -931,7 +929,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".import /nonexistent/path/file.csv")
+		_, err = getExecStdOutput(t, shell, shell.exec, ".import /nonexistent/path/file.csv")
 		if err == nil {
 			t.Fatal("expected error for nonexistent path")
 		}
@@ -944,7 +942,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".tables")
+		_, err = getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatalf(".tables with no tables should not error: %v", err)
 		}
@@ -961,7 +959,7 @@ func TestShellExec(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, ".tables")
+		_, err = getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatalf(".tables failed: %v", err)
 		}
@@ -978,7 +976,7 @@ func TestShellExec(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, `INSERT INTO sample(id, first_name) VALUES(999, 'test')`)
+		_, err = getExecStdOutput(t, shell, shell.exec, `INSERT INTO sample(id, first_name) VALUES(999, 'test')`)
 		if err != nil {
 			t.Fatalf("INSERT failed: %v", err)
 		}
@@ -995,7 +993,7 @@ func TestShellExec(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, `UPDATE sample SET first_name='updated' WHERE id=1`)
+		_, err = getExecStdOutput(t, shell, shell.exec, `UPDATE sample SET first_name='updated' WHERE id=1`)
 		if err != nil {
 			t.Fatalf("UPDATE failed: %v", err)
 		}
@@ -1012,7 +1010,7 @@ func TestShellExec(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, `DELETE FROM sample WHERE id=1`)
+		_, err = getExecStdOutput(t, shell, shell.exec, `DELETE FROM sample WHERE id=1`)
 		if err != nil {
 			t.Fatalf("DELETE failed: %v", err)
 		}
@@ -1029,7 +1027,7 @@ func TestShellExec(t *testing.T) {
 			t.Fatalf("init with file path failed: %v", err)
 		}
 
-		_, err = getExecStdOutput(t, shell.exec, "SELECT * FROM sample")
+		_, err = getExecStdOutput(t, shell, shell.exec, "SELECT * FROM sample")
 		if err != nil {
 			t.Fatalf("query after init failed: %v", err)
 		}
@@ -1078,7 +1076,7 @@ func TestShellExec(t *testing.T) {
 		}
 		defer cleanup()
 
-		_, err = getExecStdOutput(t, shell.exec, ".mode csv")
+		_, err = getExecStdOutput(t, shell, shell.exec, ".mode csv")
 		if err != nil {
 			t.Fatalf(".mode csv failed: %v", err)
 		}
@@ -1118,7 +1116,8 @@ func newShell(tb testing.TB, args []string) (*Shell, func(), error) {
 	historyUsecase := persistence.NewHistoryRepository(historyPath)
 	exportInteractor := interactor.NewExportInteractor()
 	usecases := NewUsecases(sqLite3Interactor, sqLite3Interactor, sqLite3Interactor, historyUsecase, exportInteractor, sqLite3Interactor)
-	shellShell, err := NewShell(arg, configConfig, commandList, usecases)
+	// Output is discarded unless a test points it at a buffer; see swapStdout.
+	shellShell, err := NewShell(arg, configConfig, commandList, usecases, io.Discard, io.Discard)
 	if err != nil {
 		cleanup2()
 		cleanup()
@@ -1136,82 +1135,78 @@ func newShell(tb testing.TB, args []string) (*Shell, func(), error) {
 	}, nil
 }
 
-func getStdoutForRunFunc(t *testing.T, f func(ctx context.Context) error) []byte {
-	t.Helper()
-	backupColorStdout := config.Stdout
-	defer func() {
-		config.Stdout = backupColorStdout
-	}()
+// The helpers below point the shell's stdout or stderr at a buffer while f runs
+// and restore it afterwards, so what a call printed is read from the shell it
+// ran on and the test needs no process-wide writer.
 
-	var buffer bytes.Buffer
-	config.Stdout = &buffer
+// swapStdout points s.stdout at a new buffer and returns the buffer with the
+// function that puts the old writer back.
+func swapStdout(s *Shell) (*bytes.Buffer, func()) {
+	var buf bytes.Buffer
+	backup := s.stdout
+	s.stdout = &buf
+	return &buf, func() { s.stdout = backup }
+}
+
+// swapStderr is swapStdout for s.stderr.
+func swapStderr(s *Shell) (*bytes.Buffer, func()) {
+	var buf bytes.Buffer
+	backup := s.stderr
+	s.stderr = &buf
+	return &buf, func() { s.stderr = backup }
+}
+
+func getStdoutForRunFunc(t *testing.T, s *Shell, f func(ctx context.Context) error) []byte {
+	t.Helper()
+	buf, restore := swapStdout(s)
+	defer restore()
 
 	if err := f(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	return buffer.Bytes()
+	return buf.Bytes()
 }
 
 // getStdoutForErr captures stdout while running f and returns both the captured
 // bytes and f's error. Used when the error is expected (e.g. a fail-fast batch
 // run) so the test can assert both the error and what reached stdout.
-func getStdoutForErr(t *testing.T, f func(ctx context.Context) error) ([]byte, error) {
+func getStdoutForErr(t *testing.T, s *Shell, f func(ctx context.Context) error) ([]byte, error) {
 	t.Helper()
-	backupColorStdout := config.Stdout
-	defer func() {
-		config.Stdout = backupColorStdout
-	}()
-
-	var buffer bytes.Buffer
-	config.Stdout = &buffer
+	buf, restore := swapStdout(s)
+	defer restore()
 
 	err := f(context.Background())
-	return buffer.Bytes(), err
+	return buf.Bytes(), err
 }
 
-func getStdout(t *testing.T, f func()) []byte {
+func getStdout(t *testing.T, s *Shell, f func()) []byte {
 	t.Helper()
-	backupColorStdout := config.Stdout
-	defer func() {
-		config.Stdout = backupColorStdout
-	}()
-
-	var buffer bytes.Buffer
-	config.Stdout = &buffer
+	buf, restore := swapStdout(s)
+	defer restore()
 
 	f()
-	return buffer.Bytes()
+	return buf.Bytes()
 }
 
-func getExecStdOutput(t *testing.T, f func(context.Context, string) error, arg string) ([]byte, error) {
+func getExecStdOutput(t *testing.T, s *Shell, f func(context.Context, string) error, arg string) ([]byte, error) {
 	t.Helper()
-	backupColorStdout := config.Stdout
-	defer func() {
-		config.Stdout = backupColorStdout
-	}()
-
-	var buffer bytes.Buffer
-	config.Stdout = &buffer
+	buf, restore := swapStdout(s)
+	defer restore()
 
 	execErr := f(context.Background(), arg)
-	return buffer.Bytes(), execErr
+	return buf.Bytes(), execErr
 }
 
-// getExecStdErrOutput runs f and captures what it writes to config.Stderr. Used
-// for status messages (e.g. the .mode change banner) that go to stderr so they
-// do not pollute machine-readable stdout.
-func getExecStdErrOutput(t *testing.T, f func(context.Context, string) error, arg string) ([]byte, error) {
+// getExecStdErrOutput runs f and captures what it writes to the shell's stderr.
+// Used for status messages (e.g. the .mode change banner) that go to stderr so
+// they do not pollute machine-readable stdout.
+func getExecStdErrOutput(t *testing.T, s *Shell, f func(context.Context, string) error, arg string) ([]byte, error) {
 	t.Helper()
-	backupStderr := config.Stderr
-	defer func() {
-		config.Stderr = backupStderr
-	}()
-
-	var buffer bytes.Buffer
-	config.Stderr = &buffer
+	buf, restore := swapStderr(s)
+	defer restore()
 
 	execErr := f(context.Background(), arg)
-	return buffer.Bytes(), execErr
+	return buf.Bytes(), execErr
 }
 
 type fakePromptSession struct {
@@ -1369,10 +1364,8 @@ func TestShellRun_TerminalStartupFailureIsGracefulAndQuiet(t *testing.T) {
 		return nil, wantCause
 	}
 
-	backupStdout := config.Stdout
-	defer func() { config.Stdout = backupStdout }()
 	var stdout bytes.Buffer
-	config.Stdout = &stdout
+	shell.stdout = &stdout
 
 	runErr := shell.Run(context.Background())
 	if runErr == nil {
@@ -1416,13 +1409,8 @@ func TestShellCommunicate_ReusesPromptSessionForMultilineSQL(t *testing.T) {
 		return fakePrompt, nil
 	}
 
-	backupStdout := config.Stdout
-	defer func() {
-		config.Stdout = backupStdout
-	}()
-
 	var queryOutput bytes.Buffer
-	config.Stdout = &queryOutput
+	shell.stdout = &queryOutput
 
 	terminalOutput := captureOSStdout(t, func() {
 		if err := shell.communicate(context.Background()); err != nil {
@@ -1474,16 +1462,9 @@ func TestShellCommunicate_RunsInputEndingInBackslash(t *testing.T) {
 		fakePrompt.initialPrefix = prefix
 		return fakePrompt, nil
 	}
-
-	backupStdout := config.Stdout
-	backupStderr := config.Stderr
-	defer func() {
-		config.Stdout = backupStdout
-		config.Stderr = backupStderr
-	}()
 	var stdout, stderr bytes.Buffer
-	config.Stdout = &stdout
-	config.Stderr = &stderr
+	shell.stdout = &stdout
+	shell.stderr = &stderr
 
 	captureOSStdout(t, func() {
 		if err := shell.communicate(context.Background()); err != nil {
@@ -1525,16 +1506,9 @@ func TestShellCommunicate_EOFExitsCleanly(t *testing.T) {
 				fakePrompt.initialPrefix = prefix
 				return fakePrompt, nil
 			}
-
-			backupStdout := config.Stdout
-			backupStderr := config.Stderr
-			defer func() {
-				config.Stdout = backupStdout
-				config.Stderr = backupStderr
-			}()
 			var stdout, stderr bytes.Buffer
-			config.Stdout = &stdout
-			config.Stderr = &stderr
+			shell.stdout = &stdout
+			shell.stderr = &stderr
 
 			terminal := captureOSStdout(t, func() {
 				if err := shell.communicate(context.Background()); err != nil {
@@ -1577,16 +1551,9 @@ func TestShellCommunicate_CtrlCDiscardsTheLineAndKeepsTheSession(t *testing.T) {
 		fakePrompt.initialPrefix = prefix
 		return fakePrompt, nil
 	}
-
-	backupStdout := config.Stdout
-	backupStderr := config.Stderr
-	defer func() {
-		config.Stdout = backupStdout
-		config.Stderr = backupStderr
-	}()
 	var stdout, stderr bytes.Buffer
-	config.Stdout = &stdout
-	config.Stderr = &stderr
+	shell.stdout = &stdout
+	shell.stderr = &stderr
 
 	captureOSStdout(t, func() {
 		if err := shell.communicate(context.Background()); err != nil {
@@ -1631,16 +1598,9 @@ func TestShellCommunicate_CtrlCCancelsTheRunningStatement(t *testing.T) {
 		fakePrompt.initialPrefix = prefix
 		return fakePrompt, nil
 	}
-
-	backupStdout := config.Stdout
-	backupStderr := config.Stderr
-	defer func() {
-		config.Stdout = backupStdout
-		config.Stderr = backupStderr
-	}()
 	var stdout, stderr bytes.Buffer
-	config.Stdout = &stdout
-	config.Stderr = &stderr
+	shell.stdout = &stdout
+	shell.stderr = &stderr
 
 	captureOSStdout(t, func() {
 		if err := shell.communicate(context.Background()); err != nil {
@@ -1673,16 +1633,9 @@ func TestShellCommunicate_UninterruptedStatementSaysNothing(t *testing.T) {
 		fakePrompt.initialPrefix = prefix
 		return fakePrompt, nil
 	}
-
-	backupStdout := config.Stdout
-	backupStderr := config.Stderr
-	defer func() {
-		config.Stdout = backupStdout
-		config.Stderr = backupStderr
-	}()
 	var stdout, stderr bytes.Buffer
-	config.Stdout = &stdout
-	config.Stderr = &stderr
+	shell.stdout = &stdout
+	shell.stderr = &stderr
 
 	captureOSStdout(t, func() {
 		if err := shell.communicate(context.Background()); err != nil {
@@ -1755,10 +1708,8 @@ func TestShellCommunicate_RunsEveryStatementOfOneLine(t *testing.T) {
 				return fakePrompt, nil
 			}
 
-			backupStdout := config.Stdout
-			defer func() { config.Stdout = backupStdout }()
 			var stdout bytes.Buffer
-			config.Stdout = &stdout
+			shell.stdout = &stdout
 
 			captureOSStdout(t, func() {
 				if err := shell.communicate(context.Background()); err != nil {
@@ -1792,9 +1743,7 @@ func TestShellCommunicate_MultiStatementLineIsOneHistoryEntry(t *testing.T) {
 		return fakePrompt, nil
 	}
 
-	backupStdout := config.Stdout
-	defer func() { config.Stdout = backupStdout }()
-	config.Stdout = &bytes.Buffer{}
+	shell.stdout = &bytes.Buffer{}
 
 	captureOSStdout(t, func() {
 		if err := shell.communicate(context.Background()); err != nil {
@@ -1896,13 +1845,8 @@ func TestShellCommunicate_LogsPromptCloseError(t *testing.T) {
 		return fakePrompt, nil
 	}
 
-	backupStderr := config.Stderr
-	defer func() {
-		config.Stderr = backupStderr
-	}()
-
 	var stderr bytes.Buffer
-	config.Stderr = &stderr
+	shell.stderr = &stderr
 
 	if err := shell.communicate(context.Background()); err != nil {
 		t.Fatal(err)
@@ -2342,7 +2286,7 @@ func TestShellRun_BatchModeReadsStdin(t *testing.T) {
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader(".tables\nSELECT actor FROM actor ORDER BY actor ASC LIMIT 1\n")
 
-	got := getStdoutForRunFunc(t, shell.Run)
+	got := getStdoutForRunFunc(t, shell, shell.Run)
 
 	if promptCalled {
 		t.Fatal("interactive prompt was started in batch mode")
@@ -2363,10 +2307,8 @@ func TestShellRunBatch_ReturnsErrorOnCommandFailure(t *testing.T) {
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader("SELECT 1;\nSELECT * FROM no_such_table;\n")
 
-	backupStderr := config.Stderr
-	defer func() { config.Stderr = backupStderr }()
 	var stderr bytes.Buffer
-	config.Stderr = &stderr
+	shell.stderr = &stderr
 
 	if err := shell.Run(context.Background()); err == nil {
 		t.Fatal("batch Run returned nil error for failing command, want non-nil")
@@ -2400,10 +2342,8 @@ func TestShellRun_StartupImportFailureDoesNotOpenAShell(t *testing.T) {
 		return nil, errors.New("stop before interactive loop")
 	}
 
-	backupStderr := config.Stderr
-	defer func() { config.Stderr = backupStderr }()
 	var stderr bytes.Buffer
-	config.Stderr = &stderr
+	shell.stderr = &stderr
 
 	runErr := shell.Run(context.Background())
 
@@ -2440,10 +2380,8 @@ func TestShellRunBatch_ReportsSourceLine(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader(input)
 
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
 		var stderr bytes.Buffer
-		config.Stderr = &stderr
+		shell.stderr = &stderr
 
 		if err := shell.Run(context.Background()); err == nil {
 			t.Fatal("batch Run returned nil error for failing command, want non-nil")
@@ -2481,11 +2419,9 @@ func TestShellRunBatch_FailFast(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("SELECT * FROM no_such_table;\nSELECT 1 AS later;\n")
 
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
-		config.Stderr = &bytes.Buffer{}
+		shell.stderr = &bytes.Buffer{}
 
-		out, runErr := getStdoutForErr(t, shell.Run)
+		out, runErr := getStdoutForErr(t, shell, shell.Run)
 		if runErr == nil {
 			t.Fatal("fail-fast batch returned nil error, want non-nil")
 		}
@@ -2503,11 +2439,9 @@ func TestShellRunBatch_FailFast(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader(".schema no_such_table\nSELECT 1 AS later;\n")
 
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
-		config.Stderr = &bytes.Buffer{}
+		shell.stderr = &bytes.Buffer{}
 
-		out, runErr := getStdoutForErr(t, shell.Run)
+		out, runErr := getStdoutForErr(t, shell, shell.Run)
 		if runErr == nil {
 			t.Fatal("fail-fast batch returned nil error, want non-nil")
 		}
@@ -2535,9 +2469,7 @@ func TestShellRunBatch_EmptyStdinSkipsSave(t *testing.T) {
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader("")
 
-	backupStderr := config.Stderr
-	defer func() { config.Stderr = backupStderr }()
-	config.Stderr = &bytes.Buffer{}
+	shell.stderr = &bytes.Buffer{}
 
 	// An empty batch now fails with the no-statements hint, but it must still
 	// return before write-back so the source file is never rewritten.
@@ -2573,7 +2505,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("multiline SELECT terminated by semicolon", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "SELECT actor\nFROM actor\nORDER BY actor\nLIMIT 1;\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "Adam Sandler") {
 			t.Fatalf("multiline SELECT did not execute: %q", got)
 		}
@@ -2582,7 +2514,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("multiline WITH (CTE) query", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "WITH x AS (\n  SELECT actor FROM actor ORDER BY actor LIMIT 1\n)\nSELECT * FROM x;\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "Adam Sandler") {
 			t.Fatalf("multiline WITH did not execute: %q", got)
 		}
@@ -2591,9 +2523,9 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("multiple statements execute in order", func(t *testing.T) {
 		// Two result sets need a format that can carry them; csv cannot.
 		shell, cleanup := newBatchShell(t, "SELECT 'first' AS x;\nSELECT 'second' AS x;\n")
-		shell.state.mode = newMode(config.Stdout, model.PrintModeTable)
+		shell.state.mode = newMode(model.PrintModeTable)
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if strings.Index(got, "first") > strings.Index(got, "second") {
 			t.Fatalf("statements not executed in order: %q", got)
 		}
@@ -2602,7 +2534,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("helper command and SQL coexist", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, ".tables\nSELECT actor FROM actor ORDER BY actor LIMIT 1;\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "TABLE NAME") || !strings.Contains(got, "Adam Sandler") {
 			t.Fatalf("helper + SQL did not both run: %q", got)
 		}
@@ -2611,7 +2543,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("single statement without a terminator still runs", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "SELECT actor FROM actor ORDER BY actor LIMIT 1\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "Adam Sandler") {
 			t.Fatalf("unterminated single statement did not run: %q", got)
 		}
@@ -2620,7 +2552,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("semicolon inside a bracket-quoted identifier does not split", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "SELECT 'v' AS [a;b];\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "v") || !strings.Contains(got, "a;b") {
 			t.Fatalf("bracket-quoted identifier was split: %q", got)
 		}
@@ -2629,7 +2561,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("semicolon inside a backtick-quoted identifier does not split", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "SELECT 'v' AS `a;b`;\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "v") || !strings.Contains(got, "a;b") {
 			t.Fatalf("backtick-quoted identifier was split: %q", got)
 		}
@@ -2638,7 +2570,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("semicolon inside a line comment does not split", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "-- comment ;\nSELECT 'v' AS x;\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "v") {
 			t.Fatalf("line comment with a semicolon split the statement: %q", got)
 		}
@@ -2647,7 +2579,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("semicolon inside a block comment does not split", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "/* comment ; */\nSELECT 'v' AS x;\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "v") {
 			t.Fatalf("block comment with a semicolon split the statement: %q", got)
 		}
@@ -2656,9 +2588,9 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("semicolon inside a trailing line comment does not split", func(t *testing.T) {
 		// Two result sets need a format that can carry them; csv cannot.
 		shell, cleanup := newBatchShell(t, "SELECT 'first' AS x; -- trailing ; comment\nSELECT 'second' AS y;\n")
-		shell.state.mode = newMode(config.Stdout, model.PrintModeTable)
+		shell.state.mode = newMode(model.PrintModeTable)
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "first") || !strings.Contains(got, "second") {
 			t.Fatalf("trailing comment with a semicolon split a statement: %q", got)
 		}
@@ -2667,7 +2599,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("statement opening with a comment still runs", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "-- header comment\nSELECT actor FROM actor ORDER BY actor LIMIT 1;\n")
 		defer cleanup()
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "Adam Sandler") {
 			t.Fatalf("comment-led statement did not run: %q", got)
 		}
@@ -2676,9 +2608,7 @@ func TestShellRunBatch_MultilineStatements(t *testing.T) {
 	t.Run("incomplete SQL returns an error", func(t *testing.T) {
 		shell, cleanup := newBatchShell(t, "SELECT actor FROM (\n")
 		defer cleanup()
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
-		config.Stderr = &bytes.Buffer{}
+		shell.stderr = &bytes.Buffer{}
 		if err := shell.Run(context.Background()); err == nil {
 			t.Fatal("incomplete SQL returned nil error, want error")
 		}
@@ -2712,9 +2642,7 @@ func TestShellRunBatch_ExitPreservesEarlierFailure(t *testing.T) {
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader("SELECT * FROM no_such_table;\n.exit\n")
 
-	backupStderr := config.Stderr
-	defer func() { config.Stderr = backupStderr }()
-	config.Stderr = &bytes.Buffer{}
+	shell.stderr = &bytes.Buffer{}
 
 	if err := shell.Run(context.Background()); err == nil {
 		t.Fatal("batch Run returned nil after a failure preceding .exit, want non-nil")
@@ -2730,7 +2658,7 @@ func TestShellRun_JSONOutputFromCLI(t *testing.T) {
 	}
 	defer cleanup()
 
-	got := getStdoutForRunFunc(t, shell.Run)
+	got := getStdoutForRunFunc(t, shell, shell.Run)
 
 	var rows []map[string]string
 	if err := json.Unmarshal(got, &rows); err != nil {
@@ -2759,11 +2687,11 @@ func TestShellExec_NDJSONModeSwitch(t *testing.T) {
 	if err := shell.commands.importCommand(context.Background(), shell, []string{filepath.Join("testdata", "actor.csv")}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := getExecStdOutput(t, shell.exec, ".mode jsonl"); err != nil {
+	if _, err := getExecStdOutput(t, shell, shell.exec, ".mode jsonl"); err != nil {
 		t.Fatalf(".mode jsonl failed: %v", err)
 	}
 
-	out, err := getExecStdOutput(t, shell.exec, "SELECT actor FROM actor ORDER BY actor ASC LIMIT 2")
+	out, err := getExecStdOutput(t, shell, shell.exec, "SELECT actor FROM actor ORDER BY actor ASC LIMIT 2")
 	if err != nil {
 		t.Fatalf("query failed: %v", err)
 	}
@@ -2835,7 +2763,7 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		got, err := getExecStdOutput(t, shell.exec, ".schema sample")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema sample")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -2851,7 +2779,7 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		got, err := getExecStdOutput(t, shell.exec, ".schema sqlite_master")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema sqlite_master")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -2867,7 +2795,7 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		if _, err := getExecStdOutput(t, shell.exec, ".schema no_such_table"); err == nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, ".schema no_such_table"); err == nil {
 			t.Fatal(".schema on missing table returned nil error, want error")
 		}
 	})
@@ -2876,10 +2804,10 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		if _, err := getExecStdOutput(t, shell.exec, "CREATE VIEW v AS SELECT 1 AS x"); err != nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, "CREATE VIEW v AS SELECT 1 AS x"); err != nil {
 			t.Fatalf("create view: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema V")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema V")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -2896,10 +2824,10 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		if _, err := getExecStdOutput(t, shell.exec, "CREATE TABLE ct (id INTEGER PRIMARY KEY, code TEXT UNIQUE)"); err != nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, "CREATE TABLE ct (id INTEGER PRIMARY KEY, code TEXT UNIQUE)"); err != nil {
 			t.Fatalf("create table: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema CT")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema CT")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -2915,7 +2843,7 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		got, err := getExecStdOutput(t, shell.exec, ".describe sample")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".describe sample")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -2934,7 +2862,7 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		if _, err := getExecStdOutput(t, shell.exec, ".describe no_such_table"); err == nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, ".describe no_such_table"); err == nil {
 			t.Fatal(".describe on missing table returned nil error, want error")
 		}
 	})
@@ -2943,10 +2871,10 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		if _, err := getExecStdOutput(t, shell.exec, ".mode json"); err != nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, ".mode json"); err != nil {
 			t.Fatalf(".mode json failed: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".describe sample")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".describe sample")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -2969,10 +2897,10 @@ func TestShellExec_SchemaAndDescribe(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
 
-		if _, err := getExecStdOutput(t, shell.exec, ".mode json"); err != nil {
+		if _, err := getExecStdOutput(t, shell, shell.exec, ".mode json"); err != nil {
 			t.Fatalf(".mode json failed: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema sample")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema sample")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -3045,7 +2973,7 @@ func TestShellRun_StdinDataset(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("id,name\n1,alice\n2,bob\n")
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "alice") || !strings.Contains(got, "bob") {
 			t.Fatalf("stdin dataset query output missing rows: %q", got)
 		}
@@ -3060,7 +2988,7 @@ func TestShellRun_StdinDataset(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("id,name\n1,alice\n2,bob\n3,carol\n")
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "3") {
 			t.Fatalf("expected count 3 from overridden table, got: %q", got)
 		}
@@ -3084,7 +3012,7 @@ func TestShellRun_StdinDataset(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("id,name\n1,alice\n2,bob\n")
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "alice") || !strings.Contains(got, "dev") {
 			t.Fatalf("join of stdin with file did not produce expected rows: %q", got)
 		}
@@ -3099,7 +3027,7 @@ func TestShellRun_StdinDataset(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("id,name\n1,alice\n")
 
-		out := string(getStdoutForRunFunc(t, shell.Run))
+		out := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(out, `"source": "stdin"`) {
 			t.Fatalf("inspect did not report a stable stdin source: %q", out)
 		}
@@ -3127,9 +3055,7 @@ func TestShellRun_StdinDataset(t *testing.T) {
 		delete(shell.importBaseline, "stdin")
 		delete(shell.sourceBaseline, "stdin")
 
-		backupStderr := config.Stderr
-		config.Stderr = &bytes.Buffer{}
-		defer func() { config.Stderr = backupStderr }()
+		shell.stderr = &bytes.Buffer{}
 
 		saveErr := shell.commands.saveCommand(context.Background(), shell, []string{inPlaceArg})
 		if saveErr == nil {
@@ -3194,7 +3120,7 @@ func TestShellRun_SQLFile(t *testing.T) {
 		defer cleanup()
 		shell.isTTY = func() bool { return true }
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "Adam Sandler") {
 			t.Fatalf("multiline SQL file did not execute: %q", got)
 		}
@@ -3214,7 +3140,7 @@ func TestShellRun_SQLFile(t *testing.T) {
 		defer cleanup()
 		shell.isTTY = func() bool { return true }
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if strings.Index(got, "first") > strings.Index(got, "second") {
 			t.Fatalf("SQL file statements not executed in order: %q", got)
 		}
@@ -3239,7 +3165,7 @@ func TestShellRun_SQLFile(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("id,name\n1,alice\n2,bob\n")
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "alice") || !strings.Contains(got, "dev") {
 			t.Fatalf("stdin dataset joined with SQL file did not produce expected rows: %q", got)
 		}
@@ -3386,7 +3312,7 @@ func TestPositionalSubcommandHint(t *testing.T) {
 func TestShellStdinImportErrorMessage(t *testing.T) {
 	t.Parallel()
 	const staged = "/tmp/sqly-stdin-85800075/stdin.csv"
-	s := &Shell{argument: &config.Arg{StdinFormat: "csv"}, stdinStagedPath: staged}
+	s := &Shell{argument: &config.Arg{StdinFormat: "csv"}, stdinStagedPath: staged, stdout: io.Discard, stderr: io.Discard}
 
 	t.Run("non-stdin path keeps its real path and reports ok=false", func(t *testing.T) {
 		t.Parallel()
@@ -3455,7 +3381,7 @@ func TestShellRun_SQLFileWithEmptyStdinIsAllowed(t *testing.T) {
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader("")
 
-	out := getStdoutForRunFunc(t, shell.Run)
+	out := getStdoutForRunFunc(t, shell, shell.Run)
 	if !strings.Contains(string(out), "1") {
 		t.Fatalf("output %q does not contain the --sql-file result", out)
 	}
@@ -3483,7 +3409,7 @@ func TestShellRun_SQLFileWithOutput(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("")
 
-		stdout := captureStdout(t, func() {
+		stdout := captureStdout(t, shell, func() {
 			if err := shell.Run(context.Background()); err != nil {
 				t.Fatalf("Run: %v", err)
 			}
@@ -3575,7 +3501,7 @@ func TestShellRun_BOMStrippedInSQLFile(t *testing.T) {
 	defer cleanup()
 	shell.isTTY = func() bool { return true }
 
-	out := getStdoutForRunFunc(t, shell.Run)
+	out := getStdoutForRunFunc(t, shell, shell.Run)
 	if !strings.Contains(string(out), "2") {
 		t.Fatalf("output %q does not contain the BOM-prefixed query result", out)
 	}
@@ -3592,7 +3518,7 @@ func TestShellRun_BOMStrippedInBatchStdin(t *testing.T) {
 	shell.isTTY = func() bool { return false }
 	shell.stdin = strings.NewReader("\ufeffSELECT 7 AS z;\n")
 
-	out := getStdoutForRunFunc(t, shell.Run)
+	out := getStdoutForRunFunc(t, shell, shell.Run)
 	if !strings.Contains(string(out), "7") {
 		t.Fatalf("output %q does not contain the BOM-prefixed query result", out)
 	}
@@ -3740,9 +3666,7 @@ func TestShellRun_OutputRequiresSQL(t *testing.T) {
 		defer cleanup()
 		shell.isTTY = func() bool { return true }
 
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
-		config.Stderr = &bytes.Buffer{}
+		shell.stderr = &bytes.Buffer{}
 
 		if err := shell.Run(context.Background()); err != nil {
 			t.Fatalf("Run with --sql and --output failed: %v", err)
@@ -3803,7 +3727,7 @@ func TestShellRun_HistoryUnavailable(t *testing.T) {
 		defer cleanup()
 		shell.usecases.history = historyUsecaseStub{initErr: readonlyErr}
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "actor") {
 			t.Fatalf("--sql output missing result under read-only history: %q", got)
 		}
@@ -3819,12 +3743,10 @@ func TestShellRun_HistoryUnavailable(t *testing.T) {
 		shell.isTTY = func() bool { return false }
 		shell.stdin = strings.NewReader("SELECT actor FROM actor ORDER BY actor LIMIT 1\n")
 
-		backupStderr := config.Stderr
-		defer func() { config.Stderr = backupStderr }()
 		var stderr bytes.Buffer
-		config.Stderr = &stderr
+		shell.stderr = &stderr
 
-		got := string(getStdoutForRunFunc(t, shell.Run))
+		got := string(getStdoutForRunFunc(t, shell, shell.Run))
 		if !strings.Contains(got, "actor") {
 			t.Fatalf("batch output missing result under unwritable history: %q", got)
 		}
@@ -3965,7 +3887,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 	t.Run(".schema main.user accepts a schema-qualified name", func(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
-		got, err := getExecStdOutput(t, shell.exec, ".schema main.user")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema main.user")
 		if err != nil {
 			t.Fatalf(".schema main.user error: %v", err)
 		}
@@ -3977,7 +3899,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 	t.Run(".describe main.user accepts a schema-qualified name", func(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
-		got, err := getExecStdOutput(t, shell.exec, ".describe main.user")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".describe main.user")
 		if err != nil {
 			t.Fatalf(".describe main.user error: %v", err)
 		}
@@ -3992,7 +3914,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE VIEW v_user AS SELECT user_name FROM user"); err != nil {
 			t.Fatalf("create view error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".tables")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatalf(".tables error: %v", err)
 		}
@@ -4008,7 +3930,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE TEMP TABLE temp_t (id INTEGER)"); err != nil {
 			t.Fatalf("create temp table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".tables")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatalf(".tables error: %v", err)
 		}
@@ -4023,7 +3945,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE VIEW v_user AS SELECT user_name FROM user"); err != nil {
 			t.Fatalf("create view error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema v_user")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema v_user")
 		if err != nil {
 			t.Fatalf(".schema v_user error: %v", err)
 		}
@@ -4039,7 +3961,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), ddl); err != nil {
 			t.Fatalf("create temp table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema temp_t")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema temp_t")
 		if err != nil {
 			t.Fatalf(".schema temp_t error: %v", err)
 		}
@@ -4055,7 +3977,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE TEMP TABLE user(id TEXT)"); err != nil {
 			t.Fatalf("create temp table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema user")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema user")
 		if err != nil {
 			t.Fatalf(".schema user error: %v", err)
 		}
@@ -4072,7 +3994,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE TEMP VIEW user AS SELECT 1 AS id"); err != nil {
 			t.Fatalf("create temp view error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema user")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema user")
 		if err != nil {
 			t.Fatalf(".schema user error: %v", err)
 		}
@@ -4087,7 +4009,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE TEMP TABLE user(id TEXT)"); err != nil {
 			t.Fatalf("create temp table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".tables")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatalf(".tables error: %v", err)
 		}
@@ -4103,7 +4025,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), `CREATE TABLE "a.b"(id INTEGER)`); err != nil {
 			t.Fatalf("create table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, `.schema "a.b"`)
+		got, err := getExecStdOutput(t, shell, shell.exec, `.schema "a.b"`)
 		if err != nil {
 			t.Fatalf(`.schema "a.b" error: %v`, err)
 		}
@@ -4118,7 +4040,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), `CREATE TABLE "a.b"(id INTEGER)`); err != nil {
 			t.Fatalf("create table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, `.describe "a.b"`)
+		got, err := getExecStdOutput(t, shell, shell.exec, `.describe "a.b"`)
 		if err != nil {
 			t.Fatalf(`.describe "a.b" error: %v`, err)
 		}
@@ -4134,10 +4056,8 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 			t.Fatalf("create table error: %v", err)
 		}
 		dst := filepath.Join(t.TempDir(), "ab.csv")
-		backupErr := config.Stderr
-		config.Stderr = &bytes.Buffer{}
+		shell.stderr = &bytes.Buffer{}
 		err := shell.exec(context.Background(), `.dump "a.b" `+dst)
-		config.Stderr = backupErr
 		if err != nil {
 			t.Fatalf(`.dump "a.b" error: %v`, err)
 		}
@@ -4156,7 +4076,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), `CREATE TABLE "two words"(id INTEGER)`); err != nil {
 			t.Fatalf("create table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".tables")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatalf(".tables error: %v", err)
 		}
@@ -4171,7 +4091,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), `CREATE TABLE "two words"(id INTEGER)`); err != nil {
 			t.Fatalf("create table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, `.describe "two words"`)
+		got, err := getExecStdOutput(t, shell, shell.exec, `.describe "two words"`)
 		if err != nil {
 			t.Fatalf(`.describe "two words" error: %v`, err)
 		}
@@ -4186,7 +4106,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE TEMP TABLE t(id INTEGER PRIMARY KEY)"); err != nil {
 			t.Fatalf("create temp table error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema temp.t")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema temp.t")
 		if err != nil {
 			t.Fatalf(".schema temp.t error: %v", err)
 		}
@@ -4201,7 +4121,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), "CREATE TEMP VIEW v AS SELECT 1 AS id"); err != nil {
 			t.Fatalf("create temp view error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".schema temp.v")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".schema temp.v")
 		if err != nil {
 			t.Fatalf(".schema temp.v error: %v", err)
 		}
@@ -4216,7 +4136,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), ".mode json"); err != nil {
 			t.Fatalf(".mode json error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".tables")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".tables")
 		if err != nil {
 			t.Fatalf(".tables error: %v", err)
 		}
@@ -4232,7 +4152,7 @@ func TestShellExec_SchemaQualifiedTempView(t *testing.T) {
 		if err := shell.exec(context.Background(), ".mode jsonl"); err != nil {
 			t.Fatalf(".mode jsonl error: %v", err)
 		}
-		got, err := getExecStdOutput(t, shell.exec, ".describe user")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".describe user")
 		if err != nil {
 			t.Fatalf(".describe user error: %v", err)
 		}
@@ -4282,7 +4202,7 @@ func TestShellExec_LiteralDottedObjectNames(t *testing.T) {
 			if err := shell.exec(context.Background(), tc.create); err != nil {
 				t.Fatalf("create error: %v", err)
 			}
-			got, err := getExecStdOutput(t, shell.exec, `.schema "`+tc.object+`"`)
+			got, err := getExecStdOutput(t, shell, shell.exec, `.schema "`+tc.object+`"`)
 			if err != nil {
 				t.Fatalf(".schema %q error: %v", tc.object, err)
 			}
@@ -4297,7 +4217,7 @@ func TestShellExec_LiteralDottedObjectNames(t *testing.T) {
 			if err := shell.exec(context.Background(), tc.create); err != nil {
 				t.Fatalf("create error: %v", err)
 			}
-			got, err := getExecStdOutput(t, shell.exec, `.describe "`+tc.object+`"`)
+			got, err := getExecStdOutput(t, shell, shell.exec, `.describe "`+tc.object+`"`)
 			if err != nil {
 				t.Fatalf(".describe %q error: %v", tc.object, err)
 			}
@@ -4335,7 +4255,7 @@ func TestShellExec_LiteralDottedObjectNames(t *testing.T) {
 		if err := shell.exec(context.Background(), `CREATE TABLE "main.user"(litcol INTEGER)`); err != nil {
 			t.Fatalf("create error: %v", err)
 		}
-		gotLiteral, err := getExecStdOutput(t, shell.exec, `.describe "main.user"`)
+		gotLiteral, err := getExecStdOutput(t, shell, shell.exec, `.describe "main.user"`)
 		if err != nil {
 			t.Fatalf(".describe literal error: %v", err)
 		}
@@ -4347,7 +4267,7 @@ func TestShellExec_LiteralDottedObjectNames(t *testing.T) {
 	t.Run("schema qualifier still resolves when no literal object exists", func(t *testing.T) {
 		shell, cleanup := newImportedShell(t)
 		defer cleanup()
-		got, err := getExecStdOutput(t, shell.exec, ".describe main.user")
+		got, err := getExecStdOutput(t, shell, shell.exec, ".describe main.user")
 		if err != nil {
 			t.Fatalf(".describe main.user error: %v", err)
 		}
@@ -4421,9 +4341,7 @@ func TestRunDirectSQLAllowsSingleStatementWithTrailingSemicolon(t *testing.T) {
 	defer cleanup()
 	shell.isTTY = func() bool { return true }
 
-	backup := config.Stdout
-	config.Stdout = &bytes.Buffer{}
-	defer func() { config.Stdout = backup }()
+	shell.stdout = &bytes.Buffer{}
 
 	if runErr := shell.Run(context.Background()); runErr != nil {
 		t.Fatalf("single statement with trailing semicolon should run, got: %v", runErr)
@@ -4504,7 +4422,7 @@ func assertShellFixture(t *testing.T, name string, got []byte) {
 func TestShellInputName(t *testing.T) {
 	t.Parallel()
 	const staged = "/tmp/sqly-stdin-85800075/stdin.csv"
-	s := &Shell{argument: &config.Arg{StdinFormat: "csv"}, stdinStagedPath: staged}
+	s := &Shell{argument: &config.Arg{StdinFormat: "csv"}, stdinStagedPath: staged, stdout: io.Discard, stderr: io.Discard}
 
 	t.Run("the staged stdin dataset is named stdin", func(t *testing.T) {
 		t.Parallel()
@@ -4524,7 +4442,7 @@ func TestShellInputName(t *testing.T) {
 
 	t.Run("a session with no staged stdin never claims one", func(t *testing.T) {
 		t.Parallel()
-		plain := &Shell{argument: &config.Arg{}}
+		plain := &Shell{argument: &config.Arg{}, stdout: io.Discard, stderr: io.Discard}
 		got := plain.inputName(importTarget{loadPath: "", displayPath: "data.csv"})
 		if got != "data.csv" {
 			t.Errorf("inputName = %q, want %q", got, "data.csv")
@@ -4559,10 +4477,8 @@ func TestRunScript_StreamedResultLeavesNoTemporaryFile(t *testing.T) {
 			s.isTTY = func() bool { return false }
 			s.stdin = strings.NewReader(tt.script)
 
-			backupOut, backupErr := config.Stdout, config.Stderr
 			var out strings.Builder
-			config.Stdout, config.Stderr = &out, &strings.Builder{}
-			defer func() { config.Stdout, config.Stderr = backupOut, backupErr }()
+			s.stdout, s.stderr = &out, &strings.Builder{}
 
 			err = s.Run(context.Background())
 			if tt.wantErr {

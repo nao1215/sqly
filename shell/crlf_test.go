@@ -2,11 +2,14 @@ package shell
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"math/rand"
 	"strings"
 	"testing"
 	"testing/quick"
+
+	"github.com/nao1215/prompt"
 )
 
 func TestCRLFWriter(t *testing.T) {
@@ -118,5 +121,59 @@ func TestCRLFWriterProperties(t *testing.T) {
 	cfg := &quick.Config{MaxCount: 500, Rand: rand.New(rand.NewSource(1))} //nolint:gosec // deterministic test input
 	if err := quick.Check(property, cfg); err != nil {
 		t.Error(err)
+	}
+}
+
+// TestCommunicateTranslatesOutputOnlyForATerminal runs an interactive session
+// with a query and a .mode switch, once as if stdout were a terminal and once
+// as if it were a pipe. On a terminal every line of the result and of the
+// stderr banner ends in CRLF; on a pipe the bytes are the plain LF output. The
+// writers the shell was given are back in place when the session ends.
+func TestCommunicateTranslatesOutputOnlyForATerminal(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct {
+		name    string
+		tty     bool
+		newline string
+	}{
+		{name: "a terminal gets CRLF", tty: true, newline: "\r\n"},
+		{name: "a pipe keeps LF", tty: false, newline: "\n"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			s, cleanup, err := newShell(t, []string{"sqly"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cleanup()
+
+			session := &fakePromptSession{results: []string{"SELECT 1 AS n;", ".mode csv"}}
+			s.newPrompt = func(string, func(prompt.Document) []prompt.Suggestion, func(string) []prompt.StyleSpan) (promptSession, error) {
+				return session, nil
+			}
+			s.outputIsTTY = func() bool { return tt.tty }
+			var stdout, stderr bytes.Buffer
+			s.stdout, s.stderr = &stdout, &stderr
+
+			if err := s.communicate(context.Background()); err != nil {
+				t.Fatalf("communicate: %v", err)
+			}
+
+			wantTable := strings.ReplaceAll("+---+\n| n |\n+---+\n| 1 |\n+---+\n", "\n", tt.newline)
+			if !strings.Contains(stdout.String(), wantTable) {
+				t.Errorf("stdout = %q, want it to contain %q", stdout.String(), wantTable)
+			}
+			wantBanner := "Change output mode from table to csv" + tt.newline
+			if !strings.Contains(stderr.String(), wantBanner) {
+				t.Errorf("stderr = %q, want it to contain %q", stderr.String(), wantBanner)
+			}
+			if !tt.tty && strings.Contains(stdout.String()+stderr.String(), "\r") {
+				t.Errorf("a pipe got a CR: stdout=%q stderr=%q", stdout.String(), stderr.String())
+			}
+			if s.stdout != &stdout || s.stderr != &stderr {
+				t.Error("the session did not put back the writers the shell was given")
+			}
+		})
 	}
 }

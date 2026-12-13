@@ -17,9 +17,6 @@ import (
 // The refusal is the default and not the rule; --follow-symlinks is how a user
 // who meant it says so. These tests pin both halves, because a guard with no way
 // past it would just move the problem to a copy step the user does by hand.
-//
-// None of them call t.Parallel: runScriptStreams swaps config.Stdout and
-// config.Stderr, which are process-wide.
 
 func TestSaveInPlace_RefusesASymlinkedSourceByDefault(t *testing.T) {
 	requireSymlinks(t)

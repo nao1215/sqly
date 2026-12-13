@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/fatih/color"
-	"github.com/nao1215/sqly/config"
 )
 
 // helpLine is one helper command's usage and what it does, as shown by .help.
@@ -59,17 +58,17 @@ func helpGroups() []helpGroup {
 
 // helpCommand prints the helper commands grouped by purpose, with a minimal usage
 // suffix for each so common tasks and risky operations are discoverable in-shell.
-func (c CommandList) helpCommand(_ context.Context, _ *Shell, argv []string) error {
+func (c CommandList) helpCommand(_ context.Context, s *Shell, argv []string) error {
 	if len(argv) > 0 {
 		return &invocationError{Err: fmt.Errorf(".help takes no arguments, got %d", len(argv))}
 	}
-	fmt.Fprintln(config.Stdout, "sqly helper commands (run inside the shell; SQL needs no leading dot):")
+	fmt.Fprintln(s.stdout, "sqly helper commands (run inside the shell; SQL needs no leading dot):")
 	for _, g := range helpGroups() {
-		fmt.Fprintf(config.Stdout, "\n%s\n", g.title)
+		fmt.Fprintf(s.stdout, "\n%s\n", g.title)
 		for _, ln := range g.lines {
 			// Pad before coloring so the column stays aligned when color is disabled
 			// (tests, pipes); the trailing spaces sit inside the colored span.
-			fmt.Fprintf(config.Stdout, "  %s %s\n", color.CyanString("%-18s", ln.usage), ln.desc)
+			fmt.Fprintf(s.stdout, "  %s %s\n", color.CyanString("%-18s", ln.usage), ln.desc)
 		}
 	}
 	return nil

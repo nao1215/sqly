@@ -17,7 +17,7 @@ func TestInspectColumnsReadsNullabilityAndPrimaryKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer cleanup()
-	if _, err := getExecStdOutput(t, s.exec, "CREATE TABLE k (id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT)"); err != nil {
+	if _, err := getExecStdOutput(t, s, s.exec, "CREATE TABLE k (id INTEGER PRIMARY KEY, name TEXT NOT NULL, note TEXT)"); err != nil {
 		t.Fatal(err)
 	}
 

@@ -11,6 +11,7 @@ package di
 
 import (
 	"database/sql"
+	"io"
 
 	"github.com/nao1215/sqly/config"
 	"github.com/nao1215/sqly/infrastructure/filesql"
@@ -34,13 +35,14 @@ var (
 )
 
 // NewShell builds the sqly application from args and returns it together with
-// the function that releases everything it opened.
+// the function that releases everything it opened. The shell writes its output
+// to stdout and its status lines, warnings, and errors to stderr.
 //
 // The returned cleanup is the caller's to run exactly once, and only when the
 // error is nil: a failure releases whatever it had already opened before
 // returning, so there is never a resource to clean up alongside an error. The
 // session database is the one thing with a lifetime.
-func NewShell(args []string) (*shell.Shell, func(), error) {
+func NewShell(args []string, stdout, stderr io.Writer) (*shell.Shell, func(), error) {
 	arg, err := config.NewArg(args)
 	if err != nil {
 		return nil, nil, err
@@ -88,7 +90,7 @@ func NewShell(args []string) (*shell.Shell, func(), error) {
 		persistenceUsecase,
 	)
 
-	sqlyShell, err := newSqlyShell(arg, cfg, commands, usecases)
+	sqlyShell, err := newSqlyShell(arg, cfg, commands, usecases, stdout, stderr)
 	if err != nil {
 		closeMemoryDB()
 		return nil, nil, err
