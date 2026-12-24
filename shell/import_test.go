@@ -35,6 +35,42 @@ func TestImportDirectory_EmptyDir_ReturnsError(t *testing.T) {
 	}
 }
 
+// TestSupportedFilesInDirPassesOverSymbolicLinks pins that a directory import
+// takes only the files the directory holds itself. A link found inside it can
+// name a file anywhere.
+func TestSupportedFilesInDirPassesOverSymbolicLinks(t *testing.T) {
+	s, cleanup, err := newShell(t, []string{"sqly"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cleanup()
+
+	root := t.TempDir()
+	outside := filepath.Join(root, "outside.csv")
+	if err := os.WriteFile(outside, []byte("id\n1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(root, "dir")
+	if err := os.Mkdir(dir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	inside := filepath.Join(dir, "inside.csv")
+	if err := os.WriteFile(inside, []byte("id\n2\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(dir, "link.csv")); err != nil {
+		t.Skipf("this process cannot create a symlink here: %v", err)
+	}
+
+	files, err := s.supportedFilesInDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0] != inside {
+		t.Fatalf("supportedFilesInDir = %v, want only %s", files, inside)
+	}
+}
+
 func TestImportDirectory_ReimportSameDir_ReportsOverwrite(t *testing.T) {
 	s, cleanup, err := newShell(t, []string{"sqly"})
 	if err != nil {
