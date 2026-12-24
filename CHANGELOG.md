@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## [v1.8.3](https://github.com/nao1215/sqly/compare/v1.8.2...v1.8.3) (2026-12-24)
+
+### Fixed
+
+* A Parquet file whose DECIMAL column states its scale only in the older converted-type annotation is refused as damaged when the scale is out of range. A 254-byte file with a scale of one hundred million used to produce a cell of 100 MB.
+* With `--dialect mysql`, `REGEXP_SUBSTR` and `REGEXP_INSTR` with a position no longer end the process or miss a match when the subject holds a byte that is not UTF-8.
+* `LPAD` and `RPAD` hold their result to the one-gigabyte string limit in bytes. A pad of four-byte characters used to build a result four times past it.
+* Date arithmetic on an amount too large to apply no longer answers a wrong date. Adding 400 years of seconds to 2000-01-01 answered a day in 1815.
+
+### Changed
+
+* Loading a directory no longer loads the symbolic links found inside it. A link can name a file anywhere, so `sqly dir/` read files outside the directory, and `.save --in-place` wrote to them. To keep loading a linked file, pass the link itself, as in `sqly dir/link.csv`. A dangling link inside a directory is now passed over where it used to fail the load.
+* Importing LTSV allocates about a tenth of the memory it did.
+* filesql is updated to v0.61.0 (was v0.60.8), which brings the changes above. v0.61.0 also refuses an input that grows past 1 GiB by default. sqly turns that limit off, so a large compressed file loads as before.
+
 ## [v1.8.2](https://github.com/nao1215/sqly/compare/v1.8.1...v1.8.2) (2026-12-24)
 
 ### Fixed
