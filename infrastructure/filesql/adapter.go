@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 	"path/filepath"
 	"strings"
 	"unicode"
@@ -193,7 +194,11 @@ func (f *FileSQLAdapter) stageFile(ctx context.Context, tx *sql.Tx, path string)
 	builder := filesql.NewBuilder().
 		AddPath(path).
 		WithMalformedRowPolicy(filesqlRowMismatchPolicy(f.rowMismatchPolicy)).
-		WithExcelSheetPolicy(filesqlExcelSheetPolicy(f.includeHiddenSheets))
+		WithExcelSheetPolicy(filesqlExcelSheetPolicy(f.includeHiddenSheets)).
+		// filesql refuses an input that grows past 1 GiB unless told otherwise.
+		// sqly opens files its user chose, so a large compressed file loads as
+		// it always has.
+		WithMaxExpandedSize(math.MaxInt64)
 	err := builder.LoadIntoTx(ctx, tx)
 	f.recordSkippedRows(builder.SkippedRows())
 	if err != nil {

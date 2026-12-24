@@ -58,8 +58,8 @@ github.com/moov-io/iso4217 v0.5.0 h1:Fxio92mz0UTjPO1u8vCxJTwTV0eXIhc4WSoOQdgjQCo
 github.com/moov-io/iso4217 v0.5.0/go.mod h1:qV+hIqh4j9+bsc73Ka795UR++bNCv6DW4Ir8ozH67ys=
 github.com/moov-io/wire v0.16.1 h1:JbeIS8JcmJJuxkXVXG6uGt4xYfEwkYk7xKzf5VbP0yQ=
 github.com/moov-io/wire v0.16.1/go.mod h1:UQ0xtx/uE3jzokvi21n7tjLN3kEpwVJbBL0pVtxFDZs=
-github.com/nao1215/filesql v0.60.8 h1:BX/mMmDQpYkKrXD89T8+lk//d9rIPT6sRXgbstIymqE=
-github.com/nao1215/filesql v0.60.8/go.mod h1:oq+TrxoZLMuJ+cJ4l03iS03iJlCw9pmI0lqzFNZ78aU=
+github.com/nao1215/filesql v0.61.0 h1:14PD8ItnvgYkOrl3tSQ+0k7Nk0Tt8hfiE51HD00j9/E=
+github.com/nao1215/filesql v0.61.0/go.mod h1:oq+TrxoZLMuJ+cJ4l03iS03iJlCw9pmI0lqzFNZ78aU=
 github.com/nao1215/prompt v0.4.0 h1:Y040ITx5tsZeClWeaS368HY+3COFJE9odCxkIvAUVSs=
 github.com/nao1215/prompt v0.4.0/go.mod h1:TN5wDFyQ/N2L6wwDSR8+HTUnUbNRvqVidkxpRQx4bHE=
 github.com/ncruces/go-strftime v1.1.0 h1:vtPmPWMkb539RGV9WpWT9EwJGvrOCKvMNI4obWL47Hk=
