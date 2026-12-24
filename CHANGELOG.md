@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [v1.8.2](https://github.com/nao1215/sqly/compare/v1.8.1...v1.8.2) (2026-12-24)
+
 ### Fixed
 
 * A small crafted input can no longer use far more memory than its size or end the process (filesql GHSA-9vg4-v45c-cg76). An XLSX sheet with a cell to the right of its header is refused at the first such row, a Parquet DECIMAL column with a scale above 1000 or below -1000 is refused, and with `--dialect mysql` a very long text given to a TIME function no longer overflows the stack.
