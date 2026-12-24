@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+### Fixed
+
+* A small crafted input can no longer use far more memory than its size or end the process (filesql GHSA-9vg4-v45c-cg76). An XLSX sheet with a cell to the right of its header is refused at the first such row, a Parquet DECIMAL column with a scale above 1000 or below -1000 is refused, and with `--dialect mysql` a very long text given to a TIME function no longer overflows the stack.
+* A Parquet file whose column carries a logical type its physical type cannot hold, such as DATE on BYTE_ARRAY, is refused as damaged instead of being read as a type it does not hold.
+* With `--dialect mysql`, several answers now match MySQL 8.4.11. For example, `TIME('10:00:00.1234567')` rounds to `10:00:00.123457` where it was truncated, and `LEFT('abcdef', '0.9e1')` is empty.
+
 ### Changed
+
+* filesql is updated to v0.60.8 (was v0.60.6), which brings the fixes above, parquet-go v0.33.1 and moov-io/ach v1.70.1. v0.60.8 also fixes GHSA-j42m-v559-6pqc, an SQL injection through a table name given to `AddReader`. sqly does not call `AddReader`, so it was not affected.
 
 * Building sqly from source now needs Go 1.26.12 or later (was 1.26.11). Go 1.26.12 fixes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in `net/http`, which sqly reaches through remote input downloads. Prebuilt binaries are unaffected.
 * Dependencies: `golang.org/x/net` v0.65.0, the fixed version for CVE-2026-97047 and CVE-2026-97044 that Trivy reports against `go.mod`. The copy of this code inside the Go standard library is fixed by the Go toolchain; release binaries are built with the latest stable Go.
