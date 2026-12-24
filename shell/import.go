@@ -217,6 +217,12 @@ func (s *Shell) supportedFilesInDir(dir string) ([]string, error) {
 		if d.IsDir() {
 			return nil
 		}
+		// A link found inside the directory is passed over. The user named the
+		// directory and not what its links point at, and loading one would read
+		// a file outside the directory and let .save --in-place write to it.
+		if d.Type()&fs.ModeSymlink != 0 {
+			return nil
+		}
 		if s.usecases.importer.IsSupportedFile(path) {
 			files = append(files, path)
 		}
