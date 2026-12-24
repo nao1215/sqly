@@ -306,7 +306,7 @@ func TestWriteBack_InPlacePreservesSourcePermissions(t *testing.T) {
 	dir := t.TempDir()
 	src := writeCSV(t, dir, "shared.csv", "id,name\n1,alice\n")
 	const mode os.FileMode = 0o644
-	if err := os.Chmod(src, mode); err != nil {
+	if err := os.Chmod(src, mode); err != nil { //nolint:gosec // the test needs a source other users can read
 		t.Fatal(err)
 	}
 
