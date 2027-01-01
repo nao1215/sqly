@@ -5,12 +5,12 @@ go 1.26.12
 require (
 	github.com/adrg/xdg v0.5.3
 	github.com/caarlos0/env/v11 v11.4.2
-	github.com/creack/pty v1.1.24
+	github.com/creack/pty v1.1.25
 	github.com/fatih/color v1.19.0
 	github.com/google/go-cmp v0.7.0
-	github.com/klauspost/compress v1.20.5
+	github.com/klauspost/compress v1.21.0
 	github.com/mattn/go-colorable v0.1.16
-	github.com/mattn/go-runewidth v0.0.31
+	github.com/mattn/go-runewidth v0.0.34
 	github.com/nao1215/filesql v0.61.0
 	github.com/nao1215/prompt v0.4.0
 	github.com/olekukonko/tablewriter v1.1.5
