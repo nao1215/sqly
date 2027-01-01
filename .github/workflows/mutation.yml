@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - uses: nao1215/setup-gomagi@9477e2d6387b7f41b36c6ec184284d5c1b5a9676 # v0.1.0
+      - uses: nao1215/setup-gomagi@f5db839d04e988218eaf23a80469941bf6ed67cc # v0.2.0
       # The run fails below 85%, one point under the 86.59% the module scored
       # on 2026-12-01, so a timeout more on the hosted runner does not fail a
       # pull request whose tests did not change.
